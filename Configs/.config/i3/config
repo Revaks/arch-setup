@@ -40,11 +40,13 @@ default_border pixel 2
 default_floating_border pixel 2
 hide_edge_borders none
 
-# Отступы: gaps_in = 4, gaps_out = 7
+# Отступы как в Hyprland: gaps_in = 4 между окнами, gaps_out = 7 до краёв экрана.
+# i3 прибавляет к краю весь inner-отступ, поэтому outer меньше на него.
 gaps inner 4
-gaps outer 7
-# Место под polybar: 7 (отступ) + 28 (высота) + 2×2 (рамка).
-gaps top 39
+gaps outer 3
+# Сверху к gaps_out добавлено место под polybar: 7 (отступ) + 28 (высота) + 2×2
+# (рамка) = 39, итого 39 + 7 − 4 = 42: окно начинается в 7 px от края панели.
+gaps top 42
 smart_gaps off
 # Новые окна делятся по длинной стороне (dwindle-подобно); точное направление
 # задаёт dwindle-exec.sh при запуске из горячих клавиш.
@@ -139,14 +141,13 @@ bindcode $mod+Mod1+40 exec --no-startup-id xset dpms force off  # выключи
 bindcode $mod+Mod1+39 exec --no-startup-id systemctl suspend    # блокировка перед сном — в xss-lock
 
 # -- Скриншоты
-# Print: на ноутбуках клавиша может отдавать keycode 218, а не 107
+# Print задан только через bindsym: начиная с i3 4.25 bindsym привязывает все
+# keycode с этим keysym — и 107, и «ноутбучный» 218. Дублировать их bindcode нельзя:
+# i3 считает это ошибкой конфига и показывает nagbar.
 bindsym Print exec --no-startup-id $bin/screenshot.sh region
-bindcode 218 exec --no-startup-id $bin/screenshot.sh region
 bindsym Shift+Print exec --no-startup-id $bin/screenshot.sh output
-bindcode Shift+218 exec --no-startup-id $bin/screenshot.sh output
 bindcode $mod+Shift+39 exec --no-startup-id $bin/screenshot.sh satty
 bindsym $mod+Print exec --no-startup-id $bin/screenshot-zipline.sh
-bindcode $mod+218 exec --no-startup-id $bin/screenshot-zipline.sh
 
 # -- Лупа (аналог zoom курсора)
 bindcode $mod+52 exec --no-startup-id $bin/zoom-toggle.sh
@@ -256,4 +257,8 @@ for_window [class="^steam$" title="^(Steam Settings|Shutdown)$"] floating enable
 bar {
     # i3bar не нужен: панель рисует polybar. invisible — не показывать и не занимать место.
     mode invisible
+    # tray_output none — i3bar не забирает себе системный трей. Иначе значки
+    # (NetworkManager, Bluetooth) встраиваются в невидимую панель, и в polybar
+    # модуль tray остаётся пустым.
+    tray_output none
 }

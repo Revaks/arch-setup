@@ -47,7 +47,7 @@
   доступны обе — можно переключаться без переустановки.
 - **Палитра из обоев.** `matugen` строит цветовую схему по картинке и раскладывает её
   по шаблонам: Hyprland/i3, waybar/polybar, kitty, GTK, Qt, dunst/swaync, wlogout, cava,
-  вицinae, Xresources. Сменили обои — сменилась вся тема.
+  vicinae, Xresources. Сменили обои — сменилась вся тема.
 - **Панель как единый элемент.** Пилюля с отступами и скруглением: рабочие столы,
   заголовок окна, CPU, память, время и дата, сеть, Bluetooth, раскладка, звук,
   микрофон, яркость, профиль питания ASUS, батарея, меню выхода.
@@ -303,7 +303,7 @@ Scripts/check-packages.sh
 ├── kitty/                kitty.conf, colors.conf (matugen)
 ├── matugen/              config.toml + templates/ — из чего собирается палитра
 ├── bin/                  все скрипты сессии (см. ниже)
-├── xsettingsd/           xsettingsd.conf — тема/шрифты/масштаб для GTK в X11
+├── xsettingsd/           xsettingsd.conf — тема и шрифт GTK в X11 (Xft/DPI = 96)
 ├── systemd/user/         arch-setup-*.service и *.timer (headless, обновления, бэкапы)
 └── arch-setup/           backup.env — настройки резервных копий (создаётся вами)
 
@@ -317,6 +317,7 @@ Scripts/check-packages.sh
 | Файл | Назначение |
 |---|---|
 | `/usr/share/xsessions/arch-setup-i3.desktop` | сессия «i3 — arch-setup (X11)» в GDM |
+| `/etc/X11/xinit/xinitrc.d/80-arch-setup-x11.sh` | масштаб текста GTK (`GDK_DPI_SCALE`) и тема Qt для X11-сессии |
 | `/etc/X11/xorg.conf.d/41-arch-setup-touchpad.conf` | тачпад: естественная прокрутка, два пальца |
 | `/etc/ssh/sshd_config.d/20-arch-setup.conf` | лимиты SSH (парольный вход сохраняется) |
 | `/etc/fail2ban/jail.d/sshd.local` | бан после 5 неудачных входов |
@@ -332,7 +333,7 @@ Scripts/check-packages.sh
 | Скрипт | Что делает |
 |---|---|
 | `xsession-init.sh` | старт X11: XSETTINGS, раскладка, буфер обмена, блокировка, бездействие |
-| `xsettings-sync.sh` | тема/шрифт/масштаб GTK для X11; запускайте после смены темы в nwg-look |
+| `xsettings-sync.sh` | тема и шрифт GTK для X11; запускайте после смены темы в nwg-look |
 | `session-lib.sh` | общие функции: тип сессии, буфер обмена, скриншоты, PID на экране |
 | `wallpaper-lib.sh` | обои и палитра: awww (Wayland) / feh (X11) + matugen |
 | `change-wall.sh`, `wall-selector.sh`, `restore-wall.sh` | смена, выбор и восстановление обоев |
@@ -398,12 +399,14 @@ cd ~/arch-setup && Scripts/install.sh --only configs
 ### Тема GTK/Qt и масштаб
 
 - GTK в Wayland: `nwg-look` (тема, значки, курсор) — значения хранятся в gsettings.
-- GTK в X11: те же значения отдаёт `xsettingsd`. После смены темы выполните
-  `~/.config/bin/xsettings-sync.sh` — он допишет шрифт, размер курсора и масштаб
-  текста и перезагрузит демон. Без этого GTK4-приложения в X11 выглядят светлыми
-  и мельче.
+- GTK в X11: тема, значки и шрифт приходят из `xsettingsd`. После смены темы выполните
+  `~/.config/bin/xsettings-sync.sh` — он обновит шрифт и размер курсора и перезагрузит
+  демон. Без этого GTK-приложения в X11 выглядят светлыми и мельче.
 - Масштаб текста: `gsettings set org.gnome.desktop.interface text-scaling-factor 1.2`
-  (по умолчанию в проекте 1.2 — как в Wayland-сессии).
+  (по умолчанию в проекте 1.2 — как в Wayland-сессии). В X11 значение применяется при
+  входе: `/etc/X11/xinit/xinitrc.d/80-arch-setup-x11.sh` выставляет из него
+  `GDK_DPI_SCALE`. Передавать масштаб через `Xft/DPI` нельзя: Chromium и Electron
+  читают его как масштаб всего интерфейса, и окна редакторов становятся на 20% крупнее.
 
 ### Шрифты
 
@@ -510,17 +513,18 @@ Scripts/restore.sh ~/.config-backups/<дата>    # конкретную
 | Симптом | Что делать |
 |---|---|
 | В X11 GTK-приложения светлые и мелкий текст | `~/.config/bin/xsettings-sync.sh`; проверьте, что установлен `xsettingsd` |
-| Print не копирует в буфер | оба keycode учтены; проверьте `xclip -selection clipboard -t image/png -o > /tmp/clip.png` после снимка |
+| Print не копирует в буфер | Print привязан через `bindsym`: с i3 4.25 это покрывает все keycode клавиши, включая «ноутбучный» 218. Проверьте `xclip -selection clipboard -t image/png -o > /tmp/clip.png` после снимка |
 | Буквенные сочетания не работают в русской раскладке | в X11 они заданы через `bindcode`; при своих привязках используйте `bindcode`, а не `bindsym` с буквой |
 | Win+L не блокирует экран | xss-lock должен быть запущен с `--session="$XDG_SESSION_ID"` (так в `xsession-init.sh`); проверьте `pgrep -a xss-lock` и перезайдите в сессию |
 | Панель выглядит без фона, модули «разбросаны» | не запущен `picom`: `~/.config/bin/picom-watch.sh &`; причина в `~/.cache/picom.log` |
 | Win+L не блокирует или не пускает обратно | `xss-lock` должен быть с `--session`; на замке принудительно включается US, после разблокировки возвращается прежняя раскладка. Если аккаунт заблокирован: `sudo faillock --user $USER --reset`. Подробности — в `~/.cache`/journal |
-| Анимации окон слишком медленные | уменьшите `duration` в блоке `animations` файла `picom.conf` и перезапустите `picom-watch.sh` |
+| Вокруг всплывающих меню полоса с размытым фоном окна | в `picom.conf` должно быть правило `match = "override_redirect || window_type = 'menu'"` с `blur-background = false`; обновите конфиги и перезапустите picom |
+| Верхняя панель обведена красной рамкой, окна сдвинуты вниз | i3 показывает `i3-nagbar` из-за ошибки в конфиге: посмотрите `/run/user/$(id -u)/i3/errorlog.*`, исправьте и `i3-msg reload` |
 | Меню выхода показывает команды рядом с подписями | обновите конфиги: `Scripts/install.sh --only configs` |
 | Electron-приложение не запускается в X11 | в `~/.config/code-flags.conf` и `electron-flags.conf` должен быть `--ozone-platform-hint=auto`, а не `--ozone-platform=wayland` |
 | Экран блокировки чёрный | `change-wall.sh` сохраняет фон для блокировки; поставьте обои заново |
 | Панель не появилась в X11 | `~/.config/bin/polybar-launch.sh main`; проверьте `~/.cache` и лог `polybar` |
-| В X11 нет трея | в i3 не должно быть активного `bar {}` (панель проекта отключает i3bar) |
+| В X11 нет трея | i3bar не должен забирать системный трей: в `bar {}` нужен `tray_output none` (так в конфиге). После правки — `i3-msg reload`, затем `~/.config/bin/polybar-launch.sh main` |
 | После смены обоев цвета не обновились | `~/.config/bin/restore-wall.sh` или `change-wall.sh` заново |
 | Не работает Alt+Tab в X11 | перезапустите `~/.config/bin/alttab-start.sh` |
 

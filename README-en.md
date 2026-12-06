@@ -216,13 +216,14 @@ no-screen-share toggle does not exist on X11.
 ~/.config/waybar/, swaync/, wlogout/, kitty/, vicinae/
 ~/.config/matugen/       config.toml + templates
 ~/.config/bin/           session scripts
-~/.config/xsettingsd/    GTK theme/fonts/scale for X11
+~/.config/xsettingsd/    GTK theme and font for X11 (Xft/DPI is always 96)
 ~/.config/systemd/user/  arch-setup-*.service / *.timer
 ~/.Xresources(.d/)       cursor, DPI, i3 colours
 ~/.config-backups/       config backups made by the installer
 ```
 
 System files installed: `/usr/share/xsessions/arch-setup-i3.desktop`,
+`/etc/X11/xinit/xinitrc.d/80-arch-setup-x11.sh` (GTK text scale and Qt theme),
 `/etc/X11/xorg.conf.d/41-arch-setup-touchpad.conf`,
 `/etc/ssh/sshd_config.d/20-arch-setup.conf`, `/etc/fail2ban/jail.d/sshd.local`,
 `/etc/systemd/journald.conf.d/50-arch-setup.conf`,
@@ -239,8 +240,12 @@ System files installed: `/usr/share/xsessions/arch-setup-i3.desktop`,
 - **Key bindings:** edit `~/.config/i3/config` (`i3-msg reload`) or
   `~/.config/hypr/hyprland/keybindings.lua` (`hyprctl reload`).
 - **GTK/Qt and scale:** `nwg-look` for GTK; on X11 run
-  `~/.config/bin/xsettings-sync.sh` afterwards (it adds font, cursor size and
-  `text-scaling-factor` to `xsettingsd` — without it GTK4 apps look light and smaller).
+  `~/.config/bin/xsettings-sync.sh` afterwards (it updates the font and cursor size
+  in `xsettingsd` — without it GTK apps look light and smaller).
+  Text scale comes from `gsettings … text-scaling-factor` (1.2 in this project):
+  `80-arch-setup-x11.sh` exports it as `GDK_DPI_SCALE` at login. Do not send scale
+  through `Xft/DPI`: Chromium and Electron read it as a UI-wide zoom and become 20%
+  larger.
 - **Apply repo changes:** `Scripts/install.sh --only configs` (backs up the old files).
 
 ## Home server

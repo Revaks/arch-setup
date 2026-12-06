@@ -1,9 +1,13 @@
 #!/bin/bash
 #
-# Настройки GTK для X11: базовый конфиг xsettingsd выгружает nwg-look, а шрифт, размер
-# курсора и масштаб текста (text-scaling-factor) он не выгружает — дописываем из gsettings
-# и перезагружаем xsettingsd. Без этого GTK4-приложения стартуют со светлой Adwaita и
-# с текстом на 17% мельче, чем в Wayland-сессии.
+# Настройки GTK для X11: базовый конфиг xsettingsd выгружает nwg-look, а шрифт и
+# размер курсора он не выгружает — дописываем из gsettings и перезагружаем xsettingsd.
+# Без этого GTK-приложения стартуют со светлой Adwaita и шрифтом по умолчанию.
+#
+# Масштаб текста (text-scaling-factor) сюда не пишем: Xft/DPI всегда 96. Chromium
+# и Electron читают Xft/DPI как масштаб всего интерфейса, а не только текста.
+# Масштаб текста GTK3 и Firefox в X11 задаёт GDK_DPI_SCALE — его при входе
+# выставляет /etc/X11/xinit/xinitrc.d/80-arch-setup-x11.sh.
 #
 # Вызывается при старте X11-сессии и после смены темы в nwg-look (кнопка Apply).
 #
@@ -20,10 +24,10 @@ scheme=org.gnome.desktop.interface
 extra=$(
     font=$(gsettings get $scheme font-name 2>/dev/null | tr -d "'")
     size=$(gsettings get $scheme cursor-size 2>/dev/null)
-    dpi=$(gsettings get $scheme text-scaling-factor 2>/dev/null | awk '{ printf "%d", $1 * 96 * 1024 }')
+    dpi=$((96 * 1024)) # всегда 96 — см. вверху
     [ -n "$font" ] && echo "Net/FontName \"$font\""
     [[ $size == [0-9]* ]] && echo "Gtk/CursorThemeSize $size"
-    [[ $dpi == [0-9]* ]] && [ "$dpi" -gt 0 ] && echo "Xft/DPI $dpi"
+    echo "Xft/DPI $dpi"
     true
 )
 {
