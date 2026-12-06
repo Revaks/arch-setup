@@ -103,18 +103,23 @@ connect_open() {
     polybar-msg action "#wifi.hook.0" >/dev/null 2>&1 || true
 }
 
-# В терминале — чтобы nmcli мог спросить пароль и показать ошибку
+# В терминале — чтобы nmcli мог спросить пароль и показать ошибку.
+# hidden=1 — для сети со скрытым SSID (nmcli иначе её не найдёт).
 connect_secured() {
-    local ssid="$1"
+    local ssid="$1" hidden="${2:-0}"
     kitty --class wifi-connect -e bash -c '
-        nmcli --ask device wifi connect "$1"
+        if [ "$2" = "1" ]; then
+            nmcli --ask device wifi connect "$1" hidden yes
+        else
+            nmcli --ask device wifi connect "$1"
+        fi
         rc=$?
         polybar-msg action "#wifi.hook.0" >/dev/null 2>&1 || true
         if [ $rc -ne 0 ]; then
             echo
             read -r -n1 -p "Нажмите Enter, чтобы закрыть…" _
         fi
-    ' _ "$ssid" >/dev/null 2>&1 &
+    ' _ "$ssid" "$hidden" >/dev/null 2>&1 &
 }
 
 case "${action[$idx]}" in
@@ -129,8 +134,9 @@ case "${action[$idx]}" in
         fi
         ;;
     hidden)
-        ssid="$(printf '' | rofi -dmenu -no-custom -p "Имя скрытой сети")" || exit 0
-        [ -n "$ssid" ] && connect_secured "$ssid"
+        # без -no-custom: имя сети вводится вручную, иначе rofi не даёт печатать
+        ssid="$(rofi -dmenu -p "Имя скрытой сети" -mesg "Введите SSID" </dev/null)" || exit 0
+        [ -n "$ssid" ] && connect_secured "$ssid" 1
         ;;
     saved)
         nm-connection-editor >/dev/null 2>&1 &
