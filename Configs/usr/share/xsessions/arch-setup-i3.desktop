@@ -3,7 +3,7 @@ Name=i3 — arch-setup (X11)
 Name[ru]=i3 — arch-setup (X11)
 Comment=Tiling window manager with the arch-setup look: picom, polybar, dunst
 Comment[ru]=Тайловый оконный менеджер с оформлением arch-setup: picom, polybar, dunst
-Exec=env QT_FONT_DPI=96 i3
+Exec=env GDK_SCALE=1 QT_AUTO_SCREEN_SCALE_FACTOR=1 QT_FONT_DPI=96 i3
 TryExec=i3
 Type=XSession
 DesktopNames=i3
