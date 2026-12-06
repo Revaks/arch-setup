@@ -194,11 +194,14 @@ LOCK_BG_EXISTED=0 LOCK_SHOT_EXISTED=0
 if [ -f "$HOME/.cache/lock_background" ]; then LOCK_BG_EXISTED=1; cp -p "$HOME/.cache/lock_background" "$T/lock_background.bak"; fi
 if [ -f "$HOME/.cache/lock_screen_${W}x${H}.png" ]; then LOCK_SHOT_EXISTED=1; cp -p "$HOME/.cache/lock_screen_${W}x${H}.png" "$T/lock_screen.bak"; fi
 cp "$WALL" "$HOME/.cache/lock_background"
-USER=arch ARCH_SETUP_SHOTS=1 "$HOME/.config/bin/lock.sh" >"$T/lock.log" 2>&1 &
+USER=arch ARCH_SETUP_SHOTS=1 LOCK_NO_FALLBACK=1 "$HOME/.config/bin/lock.sh" >"$T/lock.log" 2>&1 &
 sleep 4
-lid="$(timeout 5 xdotool search --class i3lock 2>/dev/null | tail -1)"
-[ -n "${lid:-}" ] && timeout 15 import -window "$lid" "$T/shots/lock.png" 2>/dev/null
-# и здесь только наш процесс блокировки
+lid="$(timeout 5 xdotool search --class 'arch-setup-lock' 2>/dev/null | tail -1)"
+[ -z "${lid:-}" ] && lid="$(timeout 5 xdotool search --class i3lock 2>/dev/null | tail -1)"
+# снимок всего экрана: блокировщик полноэкранный, а у GTK-окна бывает ARGB
+[ -n "${lid:-}" ] && timeout 15 import -window root "$T/shots/lock.png" 2>/dev/null
+# завершаем только свой блокировщик (LOCK_NO_FALLBACK не даёт поднять i3lock)
+for lp in $(pgrep -f '^/bin/bash /home/.*/lock\.sh$'); do kill "$lp" 2>/dev/null || true; done
 if [ -n "${lid:-}" ]; then kill "$(xdotool getwindowpid "$lid" 2>/dev/null)" 2>/dev/null || true; fi
 sleep 1
 

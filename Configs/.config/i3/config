@@ -139,10 +139,14 @@ bindcode $mod+Mod1+40 exec --no-startup-id xset dpms force off  # выключи
 bindcode $mod+Mod1+39 exec --no-startup-id systemctl suspend    # блокировка перед сном — в xss-lock
 
 # -- Скриншоты
+# Print: на ноутбуках клавиша может отдавать keycode 218, а не 107
 bindsym Print exec --no-startup-id $bin/screenshot.sh output
+bindcode 218 exec --no-startup-id $bin/screenshot.sh output
 bindsym Shift+Print exec --no-startup-id $bin/screenshot.sh region
+bindcode Shift+218 exec --no-startup-id $bin/screenshot.sh region
 bindcode $mod+Shift+39 exec --no-startup-id $bin/screenshot.sh satty
 bindsym $mod+Print exec --no-startup-id $bin/screenshot-zipline.sh
+bindcode $mod+218 exec --no-startup-id $bin/screenshot-zipline.sh
 
 # -- Лупа (аналог zoom курсора)
 bindcode $mod+52 exec --no-startup-id $bin/zoom-toggle.sh

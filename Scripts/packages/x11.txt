@@ -26,5 +26,8 @@ xsettingsd              # отдаёт GTK тему/шрифты/масштаб 
 libvncserver            # модуль VNC для Remmina
 dmenu
 zenity
+python
+python-gobject
+imagemagick
 bc
 xorg-xauth

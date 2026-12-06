@@ -1,9 +1,10 @@
 #!/bin/bash
 #
-# Экран блокировки X11 (i3lock) в стиле hyprlock:
-# размытые и затемнённые обои, дата, время в 12-часовом формате, имя пользователя, поле пароля.
-# Фон пересобирается, когда меняются обои (~/.cache/lock_background).
-# Медиа-клавиши и яркость работают и при заблокированном экране, как и в Hyprland.
+# Экран блокировки X11 в стиле hyprlock:
+# размытые и затемнённые обои, дата, время, имя пользователя, поле пароля,
+# кнопки сна/выключения/перезагрузки и заряд батареи.
+# Основной блокировщик — lock-screen.py (GTK + PAM); если GTK недоступен,
+# используется i3lock. Фон пересобирается при смене обоев (~/.cache/lock_background).
 #
 
 set -euo pipefail
@@ -38,7 +39,7 @@ if [[ -r $src ]] && { [[ ! -r $cache ]] || [[ $src -nt $cache ]]; }; then
 elif [[ ! -r $cache ]]; then
     magick -size "${w}x${h}" xc:'#211f21' "$cache" || true
 fi
-# Блокировка важнее фона: если картинку собрать не удалось, i3lock нарисует сплошной цвет.
+# Запасной i3lock: если картинку собрать не удалось, он нарисует сплошной цвет.
 image_args=(--image "$cache")
 [[ -r $cache ]] || image_args=()
 
@@ -52,30 +53,40 @@ if command -v xkb-switch >/dev/null; then
     xkb-switch -s us 2>/dev/null || true
 fi
 
-# Положение элементов как в hyprlock.conf: отступы от центра экрана
-#   дата −250, время −150, пользователь −50, поле ввода +130
-# set +e: i3lock может завершиться по сигналу (выход из сессии), но раскладку
+# Основной блокировщик: GTK-экран с полем пароля и кнопками питания.
+# Если он недоступен/не смог захватить ввод — откатываемся на i3lock.
+# set +e: блокировщик может завершиться по сигналу (выход из сессии), но раскладку
 # всё равно нужно вернуть.
 set +e
-i3lock --nofork "${image_args[@]}" \
-    --clock --time-str '%I:%M' --date-str '%A, %B %d' \
-    --time-pos "x+w/2:y+h/2-150" \
-    --date-pos "x+w/2:y+h/2-250" \
-    --greeter-pos "x+w/2:y+h/2-50" \
-    --ind-pos "x+w/2:y+h/2+130" \
-    --time-font 'Inter Display:bold' --date-font 'Inter Display:bold' --greeter-font 'JetBrainsMono Nerd Font:bold' \
-    --time-size 120 --date-size 25 --greeter-size 18 \
-    --time-color E3E3E3B3 --date-color E3E3E3B3 --greeter-color E7E7E7CC \
-    --greeter-text "$(printf '󰑓    %s' "$USER")" \
-    --verif-text '' --wrong-text '' --noinput-text '' --lock-text '' --lockfailed-text '' \
-    --indicator --radius 24 --ring-width 2 \
-    --inside-color 1AFFFFFF --ring-color 00000000 --line-color 00000000 \
-    --insidever-color FFFFFFFF --ringver-color 00000000 \
-    --insidewrong-color FFFFFFFF --ringwrong-color 00000000 \
-    --keyhl-color FFFFFFFF --bshl-color FFFFFFFF \
-    --no-modkey-text \
-    --pass-media-keys --pass-screen-keys --pass-volume-keys
-lock_rc=$?
+bin="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+lock_rc=2
+if [ -x "$bin/lock-screen.py" ] && command -v python3 >/dev/null; then
+    LOCK_BACKGROUND="$cache" LOCK_USER="$USER" python3 "$bin/lock-screen.py"
+    lock_rc=$?
+fi
+# LOCK_NO_FALLBACK=1 — служебный режим для скриншотов: не поднимать i3lock,
+# если GTK-блокировщик был завершён снаружи.
+if [ "$lock_rc" -ne 0 ] && [ "${LOCK_NO_FALLBACK:-0}" != 1 ]; then
+    i3lock --nofork "${image_args[@]}" \
+        --clock --time-str '%I:%M' --date-str '%A, %B %d' \
+        --time-pos "x+w/2:y+h/2-150" \
+        --date-pos "x+w/2:y+h/2-250" \
+        --greeter-pos "x+w/2:y+h/2-50" \
+        --ind-pos "x+w/2:y+h/2+130" \
+        --time-font 'Inter Display:bold' --date-font 'Inter Display:bold' --greeter-font 'JetBrainsMono Nerd Font:bold' \
+        --time-size 120 --date-size 25 --greeter-size 18 \
+        --time-color E3E3E3B3 --date-color E3E3E3B3 --greeter-color E7E7E7CC \
+        --greeter-text "$(printf '󰑓    %s' "$USER")" \
+        --verif-text '' --wrong-text '' --noinput-text '' --lock-text '' --lockfailed-text '' \
+        --indicator --radius 24 --ring-width 2 \
+        --inside-color 1AFFFFFF --ring-color 00000000 --line-color 00000000 \
+        --insidever-color FFFFFFFF --ringver-color 00000000 \
+        --insidewrong-color FFFFFFFF --ringwrong-color 00000000 \
+        --keyhl-color FFFFFFFF --bshl-color FFFFFFFF \
+        --no-modkey-text \
+        --pass-media-keys --pass-screen-keys --pass-volume-keys
+    lock_rc=$?
+fi
 set -e
 
 # Вернуть раскладку, с которой пользователь работал до блокировки
