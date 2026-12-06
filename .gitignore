@@ -8,3 +8,7 @@
 
 # Ключи для загрузки скриншотов (образец — .env.example)
 .config/bin/.env
+
+# Python
+__pycache__/
+*.pyc
