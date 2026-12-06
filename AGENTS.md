@@ -105,6 +105,13 @@ setsid firefox --new-window https://example.org >/dev/null 2>&1 &
 ```
 
 `setsid` отвязывает процесс от вашей оболочки, чтобы он не умер вместе с ней.
+Чтобы новое окно поделило текущее по длинной стороне (как dwindle), запускайте
+приложение через `~/.config/bin/dwindle-exec.sh`:
+
+```bash
+~/.config/bin/dwindle-exec.sh kitty
+~/.config/bin/dwindle-exec.sh firefox https://example.org
+```
 Ждите окно циклом из раздела «Окна», а не `sleep` на глаз.
 
 ### Рабочие столы и раскладка

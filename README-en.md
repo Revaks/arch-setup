@@ -161,6 +161,8 @@ screen recording, screenshots, bar toggle, lock). Switch sessions from GDM: clic
 gear icon next to your user and pick a session.
 
 Keyboard layouts are `us,ru`, switched with **Alt+Shift** in both sessions.
+Letter shortcuts on X11 use key codes (`bindcode`), so they work in either layout.
+New windows split along their longer side, like Hyprland's dwindle layout.
 
 ## Key bindings
 

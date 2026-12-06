@@ -42,7 +42,8 @@
 ## Возможности
 
 - **Две сессии с одним дизайном.** Hyprland (Wayland) и i3 (X11): одинаковые отступы,
-  скругления, полупрозрачность, палитра и сочетания клавиш. На экране входа GDM
+  скругления, полупрозрачность, палитра и сочетания клавиш. Новые окна делятся
+  по длинной стороне, как dwindle в Hyprland. На экране входа GDM
   доступны обе — можно переключаться без переустановки.
 - **Палитра из обоев.** `matugen` строит цветовую схему по картинке и раскладывает её
   по шаблонам: Hyprland/i3, waybar/polybar, kitty, GTK, Qt, dunst/swaync, wlogout, cava,
@@ -208,6 +209,8 @@ Scripts/check-packages.sh
 `Super` — клавиша Windows. Ниже — основные клавиши; полный список для X11 —
 в [`Configs/.config/i3/config`](Configs/.config/i3/config), для Hyprland —
 в [`Configs/.config/hypr/hyprland/keybindings.lua`](Configs/.config/hypr/hyprland/keybindings.lua).
+Буквенные сочетания в X11 заданы кодами клавиш (`bindcode`), поэтому работают
+и в русской, и в английской раскладке.
 
 ### Приложения и лаунчер
 
@@ -334,6 +337,7 @@ Scripts/check-packages.sh
 | `polybar-launch.sh`, `toggle-bar.sh` | запуск панели на всех экранах, скрыть/показать |
 | `picom-watch.sh` | композитор с перезапуском и запасным backend |
 | `focus-dir.sh` | направленный фокус (в том числе с плавающих окон) |
+| `dwindle-exec.sh` | запуск приложения с разбиением по длинной стороне (dwindle) |
 | `window-maximize.sh`, `workspace-toggle.sh`, `zoom-toggle.sh` | максимизация, scratchpad, лупа |
 | `screenshot.sh`, `screenshot-zipline.sh`, `screenshot-chibisafe.sh` | скриншоты и загрузка |
 | `record.sh` | запись экрана (gpu-screen-recorder) |
@@ -500,6 +504,8 @@ Scripts/restore.sh ~/.config-backups/<дата>    # конкретную
 | Симптом | Что делать |
 |---|---|
 | В X11 GTK-приложения светлые и мелкий текст | `~/.config/bin/xsettings-sync.sh`; проверьте, что установлен `xsettingsd` |
+| Буквенные сочетания не работают в русской раскладке | в X11 они заданы через `bindcode`; при своих привязках используйте `bindcode`, а не `bindsym` с буквой |
+| Панель выглядит без фона, модули «разбросаны» | не запущен `picom`: `~/.config/bin/picom-watch.sh &`; причина в `~/.cache/picom.log` |
 | Меню выхода показывает команды рядом с подписями | обновите конфиги: `Scripts/install.sh --only configs` |
 | Electron-приложение не запускается в X11 | в `~/.config/code-flags.conf` и `electron-flags.conf` должен быть `--ozone-platform-hint=auto`, а не `--ozone-platform=wayland` |
 | Экран блокировки чёрный | `change-wall.sh` сохраняет фон для блокировки; поставьте обои заново |
