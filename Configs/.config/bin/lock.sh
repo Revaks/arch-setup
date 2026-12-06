@@ -9,6 +9,12 @@
 
 set -euo pipefail
 
+# Пока экран заблокирован, edge-resize.py не трогает окна под блокировщиком:
+# он проверяет этот файл и отдаёт клики блокировщику как обычные.
+lock_flag="${XDG_RUNTIME_DIR:-/tmp}/arch-setup-lock.pid"
+printf '%s\n' "$$" >"$lock_flag" 2>/dev/null || true
+trap 'rm -f "$lock_flag"' EXIT
+
 src="$HOME/.cache/lock_background"
 mkdir -p "$HOME/.cache"
 

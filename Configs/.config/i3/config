@@ -77,6 +77,10 @@ exec --no-startup-id $bin/xsession-init.sh
 # Композитор: блюр, скругления, прозрачность (перезапускается, если упадёт)
 exec --no-startup-id $bin/picom-watch.sh
 
+# Ресайз окна перетаскиванием за край (как resize_on_border в Hyprland):
+# обычные клики демон возвращает приложению через ReplayPointer
+exec --no-startup-id $bin/edge-resize.py
+
 # Обои + цветовая палитра matugen
 exec --no-startup-id $bin/restore-wall.sh
 

@@ -284,6 +284,7 @@ Scripts/check-packages.sh
 | Панель уведомлений | `Super+N` — панель swaync | `Super+N` — история dunst |
 | Запрет трансляции экрана | `Super+H` | — (в X11 нет такого понятия) |
 | Лупа | масштаб курсора Hyprland | `magnus` |
+| Ресайз окна за край | `resize_on_border` | `edge-resize.py`: тянется край в 3 px от границы окна |
 | Выход из сессии | `uwsm stop` | `i3-msg exit` |
 | Меню выхода | wlogout (сетка) | rofi (карточка) |
 
@@ -345,6 +346,7 @@ Scripts/check-packages.sh
 | `polybar-launch.sh`, `toggle-bar.sh` | запуск панели на всех экранах, скрыть/показать |
 | `bar-fullscreen-watch.sh` | скрывает панель под полноэкранным окном (F11, видео) и возвращает обратно |
 | `picom-watch.sh` | композитор с перезапуском и запасным backend |
+| `edge-resize.py` | перетаскивание края окна мышью (как `resize_on_border` в Hyprland) |
 | `vicinae-watch.sh` | сервер лаунчера vicinae с перезапуском после падения |
 | `dwindle-exec.sh` | запуск приложения с разбиением по длинной стороне (dwindle) |
 | `focus-dir.sh` | направленный фокус (в том числе с плавающих окон) |
