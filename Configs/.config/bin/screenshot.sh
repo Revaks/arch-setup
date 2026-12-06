@@ -1,15 +1,23 @@
 #!/bin/bash
 #
 # Скриншоты для обеих сессий:
-#   output — весь экран в ~/Pictures/Screen (Print)
-#   region — выделенная область в ~/Pictures/Screen (Shift+Print)
+#   region — выделенная область в ~/Pictures/Screen + буфер (Print)
+#   output — весь экран в ~/Pictures/Screen + буфер (Shift+Print)
 #   satty  — выделенная область в редакторе satty (Super+Shift+S)
 #
 
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/session-lib.sh"
 
-mode="${1:-output}"
+copy_image() { # copy_image <файл> — положить PNG в буфер обмена
+    if is_x11; then
+        xclip -selection clipboard -t image/png -i "$1" 2>/dev/null || true
+    else
+        wl-copy <"$1" 2>/dev/null || true
+    fi
+}
+
+mode="${1:-region}"
 dir="$HOME/Pictures/Screen"
 stamp="$(date +%F_%H-%M-%S)"
 
@@ -22,7 +30,8 @@ output)
         hyprshot -m output -t 1500 -o "$dir" -f "${stamp}_hyprshot.png"
         file="$dir/${stamp}_hyprshot.png"
     fi
-    notify-send "Скриншот сохранён" "$file" -i camera-photo -t 3000 2>/dev/null || true
+    copy_image "$file"
+    notify-send "Скриншот сохранён и скопирован" "$file" -i camera-photo -t 3000 2>/dev/null || true
     ;;
 region)
     if is_x11; then
@@ -32,7 +41,8 @@ region)
         hyprshot -m region -t 1500 -o "$dir" -f "${stamp}_hyprshot.png"
         file="$dir/${stamp}_hyprshot.png"
     fi
-    notify-send "Скриншот сохранён" "$file" -i camera-photo -t 3000 2>/dev/null || true
+    copy_image "$file"
+    notify-send "Скриншот сохранён и скопирован" "$file" -i camera-photo -t 3000 2>/dev/null || true
     ;;
 satty)
     capture_to_satty --actions-on-enter save-to-clipboard,save-to-file,exit

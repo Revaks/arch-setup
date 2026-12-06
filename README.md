@@ -270,8 +270,8 @@ Scripts/check-packages.sh
 | `Super+Shift+R` | запись экрана вкл/выкл |
 | `Super+F3/F4/F5` | громкость −/+/mute |
 | `Super+Z` / `Super+Shift+Z` | лупа / сбросить лупу |
-| `Print` | скриншот всего экрана |
-| `Shift+Print` | скриншот области |
+| `Print` | выделить область → файл и буфер обмена |
+| `Shift+Print` | весь экран → файл и буфер обмена |
 | `Super+Shift+S` | область → редактор satty |
 | `Super+Print` | скриншот → загрузка (zipline) |
 | `XF86Audio*`, `XF86MonBrightness*` | мультимедиа и яркость |
@@ -510,6 +510,7 @@ Scripts/restore.sh ~/.config-backups/<дата>    # конкретную
 | Симптом | Что делать |
 |---|---|
 | В X11 GTK-приложения светлые и мелкий текст | `~/.config/bin/xsettings-sync.sh`; проверьте, что установлен `xsettingsd` |
+| Print не копирует в буфер | оба keycode учтены; проверьте `xclip -selection clipboard -t image/png -o > /tmp/clip.png` после снимка |
 | Буквенные сочетания не работают в русской раскладке | в X11 они заданы через `bindcode`; при своих привязках используйте `bindcode`, а не `bindsym` с буквой |
 | Win+L не блокирует экран | xss-lock должен быть запущен с `--session="$XDG_SESSION_ID"` (так в `xsession-init.sh`); проверьте `pgrep -a xss-lock` и перезайдите в сессию |
 | Панель выглядит без фона, модули «разбросаны» | не запущен `picom`: `~/.config/bin/picom-watch.sh &`; причина в `~/.cache/picom.log` |

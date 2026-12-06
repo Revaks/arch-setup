@@ -196,7 +196,7 @@ New windows split along their longer side, like Hyprland's dwindle layout.
 | `Super+Escape` | toggle bar |
 | `Super+Alt+P` / `Super+Shift+P` | next wallpaper / wallpaper picker |
 | `Super+M` / `Super+Shift+R` | microphone / screen recording |
-| `Print`, `Shift+Print`, `Super+Shift+S`, `Super+Print` | full / region / annotate / upload screenshot |
+| `Print`, `Shift+Print`, `Super+Shift+S`, `Super+Print` | region / full / annotate / upload screenshot (files also copied to the clipboard) |
 | `Super+Z`, `Super+Shift+Z` | zoom / reset zoom |
 | `Alt+Tab` | window switcher (alttab on X11) |
 
