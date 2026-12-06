@@ -97,8 +97,8 @@ exec --no-startup-id /usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1
 # Связка ключей (при входе через GDM уже запущена)
 exec --no-startup-id pgrep -x gnome-keyring-d >/dev/null || gnome-keyring-daemon --start --components=secrets
 
-# Лаунчер Vicinae
-exec --no-startup-id vicinae server --replace
+# Лаунчер Vicinae: сервер под присмотром — при падении поднимается заново
+exec --no-startup-id $bin/vicinae-watch.sh
 
 # Тема GTK/Qt применяется при каждом входе
 
@@ -118,9 +118,9 @@ bindcode $mod+54 exec --no-startup-id $bin/dwindle-exec.sh $editor
 bindcode $mod+56 exec --no-startup-id $bin/dwindle-exec.sh $browser
 bindcode $mod+45 exec --no-startup-id $bin/dwindle-exec.sh $passwordManager
 
-bindcode $mod+Shift+26 exec --no-startup-id vicinae vicinae://launch/core/search-emojis
+bindcode $mod+Shift+26 exec --no-startup-id vicinae deeplink 'vicinae://launch/core/search-emojis'
 bindcode $mod+27 exec --no-startup-id vicinae toggle
-bindcode $mod+55 exec --no-startup-id vicinae vicinae://launch/clipboard/history
+bindcode $mod+55 exec --no-startup-id vicinae deeplink 'vicinae://launch/clipboard/history'
 bindcode $mod+57 exec --no-startup-id dunstctl history-pop
 
 # -- Обои
