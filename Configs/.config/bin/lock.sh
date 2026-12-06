@@ -11,23 +11,40 @@ set -euo pipefail
 src="$HOME/.cache/lock_background"
 mkdir -p "$HOME/.cache"
 
-# Размер главного экрана
-read -r w h < <(xrandr --current 2>/dev/null | awk '/ connected/ { split($3, a, /[+x]/); print a[1], a[2]; exit }')
-w=${w:-1920}
-h=${h:-1080}
+# Размер главного экрана. В выводе xrandr после "connected" может стоять "primary",
+# поэтому ищем поле с геометрией, а не третью колонку.
+w="" h=""
+read -r w h < <(xrandr --current 2>/dev/null | awk '
+    / connected/ {
+        for (i = 1; i <= NF; i++) {
+            if ($i ~ /^[0-9]+x[0-9]+\+/) { split($i, a, /[+x]/); print a[1], a[2]; exit }
+        }
+    }') || true
+if ! [[ ${w:-} =~ ^[0-9]+$ && ${h:-} =~ ^[0-9]+$ ]]; then
+    dims=$(xdpyinfo 2>/dev/null | awk '/dimensions:/{print $2; exit}')
+    w=${dims%x*}
+    h=${dims#*x}
+fi
+[[ ${w:-} =~ ^[0-9]+$ ]] || w=1920
+[[ ${h:-} =~ ^[0-9]+$ ]] || h=1080
 cache="$HOME/.cache/lock_screen_${w}x${h}.png"
 
 # background { blur_passes = 2, blur_size = 4, contrast = 0.8, brightness = 0.6, vibrancy = 0.16 }
 if [[ -r $src ]] && { [[ ! -r $cache ]] || [[ $src -nt $cache ]]; }; then
-    magick "$src" -resize "${w}x${h}^" -gravity center -extent "${w}x${h}" \
-        -blur 0x12 -modulate 60,116,100 "$cache"
+    if ! magick "$src" -resize "${w}x${h}^" -gravity center -extent "${w}x${h}" \
+        -blur 0x12 -modulate 60,116,100 "$cache"; then
+        magick -size "${w}x${h}" xc:'#211f21' "$cache" || true
+    fi
 elif [[ ! -r $cache ]]; then
-    magick -size "${w}x${h}" xc:'#211f21' "$cache"
+    magick -size "${w}x${h}" xc:'#211f21' "$cache" || true
 fi
+# Блокировка важнее фона: если картинку собрать не удалось, i3lock нарисует сплошной цвет.
+image_args=(--image "$cache")
+[[ -r $cache ]] || image_args=()
 
 # Положение элементов как в hyprlock.conf: отступы от центра экрана
 #   дата −250, время −150, пользователь −50, поле ввода +130
-exec i3lock --nofork --image "$cache" \
+exec i3lock --nofork "${image_args[@]}" \
     --clock --time-str '%I:%M' --date-str '%A, %B %d' \
     --time-pos "x+w/2:y+h/2-150" \
     --date-pos "x+w/2:y+h/2-250" \

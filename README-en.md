@@ -30,6 +30,8 @@ project — it adds a full X11 session, a profiled installer, server tooling and
 - **Palette from the wallpaper.** `matugen` generates the scheme and feeds templates for
   Hyprland/i3, waybar/polybar, kitty, GTK, Qt, dunst/swaync, wlogout, cava, vicinae,
   Xresources. Change the wallpaper — the whole theme follows.
+- **Smooth windows.** picom animates window open/close and geometry changes, so
+tiling transitions do not snap.
 - **One bar.** A rounded floating pill with workspaces, window title, CPU, memory,
   clock/date, network, Bluetooth, keyboard layout, volume, microphone, brightness,
   ASUS power profile, battery and a power menu.
