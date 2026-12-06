@@ -322,6 +322,7 @@ Scripts/check-packages.sh
 | `/etc/systemd/journald.conf.d/50-arch-setup.conf` | журнал не больше 500 МБ |
 | `/etc/systemd/zram-generator.conf` | сжатый swap в памяти (≤ 4 ГиБ) |
 | `/etc/xrdp/startwm.sh` | сессия xrdp = i3 с оформлением проекта |
+| `/etc/pam.d/i3lock` | проверка пароля на экране блокировки без `pam_faillock` |
 | `/etc/polkit-1/rules.d/49-arch-setup-colord.rules` | цветовые профили без пароля в RDP |
 
 ### Скрипты в `~/.config/bin`
@@ -338,8 +339,8 @@ Scripts/check-packages.sh
 | `logout-launch.sh` | меню выхода: wlogout в Wayland, rofi в X11 |
 | `polybar-launch.sh`, `toggle-bar.sh` | запуск панели на всех экранах, скрыть/показать |
 | `picom-watch.sh` | композитор с перезапуском и запасным backend |
-| `focus-dir.sh` | направленный фокус (в том числе с плавающих окон) |
 | `dwindle-exec.sh` | запуск приложения с разбиением по длинной стороне (dwindle) |
+| `focus-dir.sh` | направленный фокус (в том числе с плавающих окон) |
 | `window-maximize.sh`, `workspace-toggle.sh`, `zoom-toggle.sh` | максимизация, scratchpad, лупа |
 | `screenshot.sh`, `screenshot-zipline.sh`, `screenshot-chibisafe.sh` | скриншоты и загрузка |
 | `record.sh` | запись экрана (gpu-screen-recorder) |
@@ -509,7 +510,7 @@ Scripts/restore.sh ~/.config-backups/<дата>    # конкретную
 | Буквенные сочетания не работают в русской раскладке | в X11 они заданы через `bindcode`; при своих привязках используйте `bindcode`, а не `bindsym` с буквой |
 | Win+L не блокирует экран | xss-lock должен быть запущен с `--session="$XDG_SESSION_ID"` (так в `xsession-init.sh`); проверьте `pgrep -a xss-lock` и перезайдите в сессию |
 | Панель выглядит без фона, модули «разбросаны» | не запущен `picom`: `~/.config/bin/picom-watch.sh &`; причина в `~/.cache/picom.log` |
-| Win+L не блокирует экран | `xss-lock` должен быть с `--session`; проверьте `~/.cache/lock_screen_*.png` и запустите `~/.config/bin/lock.sh` вручную — в логе будет причина |
+| Win+L не блокирует или не пускает обратно | `xss-lock` должен быть с `--session`; при блокировке принудительно включается US-раскладка (i3lock не переключает группы), после разблокировки возвращается прежняя. Если аккаунт заблокирован: `sudo faillock --user $USER --reset` |
 | Анимации окон слишком медленные или дёргаются | уменьшите `duration` в блоке `animations` файла `picom.conf` или уберите блок с триггером `geometry`; перезапустите `picom-watch.sh` |
 | Меню выхода показывает команды рядом с подписями | обновите конфиги: `Scripts/install.sh --only configs` |
 | Electron-приложение не запускается в X11 | в `~/.config/code-flags.conf` и `electron-flags.conf` должен быть `--ozone-platform-hint=auto`, а не `--ozone-platform=wayland` |

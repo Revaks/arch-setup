@@ -231,7 +231,7 @@ for_window [class="^org\.gnome\.Calculator$"] floating enable, resize set width 
 for_window [class="(?i)^(pavucontrol|nm-connection-editor|blueman-manager|nekobox|waypaper)$"] floating enable, resize set width 50 ppt height 50 ppt, move position center
 
 # Терминал в плавающем окне (Super+Shift+W)
-for_window [class="^kitty-float$"] floating enable, resize set width 700 px height 400 px, move position 60 ppt 10 ppt
+for_window [class="^kitty-float$"] floating enable, resize set width 700 px height 400 px, move position mouse
 
 # Диалоги
 for_window [title="^(Open Files?|Pick Files?|Choose Files|Choose a file|Select a File|Choose wallpaper|Open Folders?|Add Folders?( to Workspace)?|Save As|Library|File Upload|.*wants to (save|open))$"] floating enable, resize set width 50 ppt height 50 ppt, move position center

@@ -256,6 +256,10 @@ Do not expose RDP to the internet: use an SSH tunnel
 (`ssh -L 3389:localhost:3389 user@host`) or your own VPN. VPNs are intentionally not
 bundled.
 
+On lock the layout is forced to US (i3lock does not switch groups) and restored
+after unlock; `/etc/pam.d/i3lock` intentionally omits `pam_faillock` so a mistyped
+password cannot lock the whole account.
+
 Included: sshd limits, fail2ban, ufw (SSH allowed; RDP only from private ranges), zram,
 chrony, smartd (optional), fstrim/paccache/reflector timers, update-check timer,
 restic backups (`~/.config/arch-setup/backup.env`), NUT package for UPS.

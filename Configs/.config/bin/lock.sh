@@ -42,9 +42,22 @@ fi
 image_args=(--image "$cache")
 [[ -r $cache ]] || image_args=()
 
+# Раскладка: i3lock не переключает группы, и при русской раскладке латинский пароль
+# превращается в кириллицу — войти невозможно. На время блокировки включаем US,
+# после разблокировки возвращаем прежнюю раскладку.
+prev_layout="$(xkb-switch 2>/dev/null || true)"
+# Переключаем группу, а не setxkbmap: иначе русская раскладка исчезнет из списка
+# и вернуть её после разблокировки будет нечем.
+if command -v xkb-switch >/dev/null; then
+    xkb-switch -s us 2>/dev/null || true
+fi
+
 # Положение элементов как в hyprlock.conf: отступы от центра экрана
 #   дата −250, время −150, пользователь −50, поле ввода +130
-exec i3lock --nofork "${image_args[@]}" \
+# set +e: i3lock может завершиться по сигналу (выход из сессии), но раскладку
+# всё равно нужно вернуть.
+set +e
+i3lock --nofork "${image_args[@]}" \
     --clock --time-str '%I:%M' --date-str '%A, %B %d' \
     --time-pos "x+w/2:y+h/2-150" \
     --date-pos "x+w/2:y+h/2-250" \
@@ -62,3 +75,11 @@ exec i3lock --nofork "${image_args[@]}" \
     --keyhl-color FFFFFFFF --bshl-color FFFFFFFF \
     --no-modkey-text \
     --pass-media-keys --pass-screen-keys --pass-volume-keys
+lock_rc=$?
+set -e
+
+# Вернуть раскладку, с которой пользователь работал до блокировки
+if [ -n "${prev_layout:-}" ]; then
+    xkb-switch -s "$prev_layout" 2>/dev/null || true
+fi
+exit "$lock_rc"
