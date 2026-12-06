@@ -188,7 +188,7 @@ New windows split along their longer side, like Hyprland's dwindle layout.
 | `Super+Ctrl+arrows` | resize |
 | `Super+Shift+arrows` | move window |
 | `Super+D` / `Super+Shift+A` | toggle split / split direction |
-| `Super+1…0`, `Super+Shift+1…0` | switch / move to workspace |
+| `Super+1…0`, `Super+Shift+1…0` | switch / move window and follow to workspace |
 | `Super+Tab`, `Super+Shift+Tab` | scratchpad / move to scratchpad |
 | `Super+L` | lock |
 | `Super+P` | power menu |

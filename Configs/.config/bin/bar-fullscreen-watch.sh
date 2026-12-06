@@ -25,10 +25,15 @@ trap 'rm -f "$lock"' EXIT
 
 hidden=0
 
-# 1, если окно в фокусе развёрнуто на весь экран (в том числе глобально)
+# 1, если окно в фокусе развёрнуто на весь экран (в том числе глобально).
+# Проверяем именно окно (.window != 0): у i3 пустой рабочий стол тоже помечен
+# focused = true, fullscreen_mode = 1, и без этой проверки панель исчезала
+# на пустом рабочем столе.
 is_fullscreen() {
     i3-msg -t get_tree 2>/dev/null |
-        jq -e 'any(.. | objects; .focused == true and (.fullscreen_mode // 0) > 0)' >/dev/null 2>&1
+        jq -e 'any(.. | objects;
+                   .focused == true and (.window // 0) != 0 and (.fullscreen_mode // 0) > 0)' \
+            >/dev/null 2>&1
 }
 
 apply() {
