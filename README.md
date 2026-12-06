@@ -49,8 +49,9 @@
   по шаблонам: Hyprland/i3, waybar/polybar, kitty, GTK, Qt, dunst/swaync, wlogout, cava,
   vicinae, Xresources. Сменили обои — сменилась вся тема.
 - **Панель как единый элемент.** Пилюля с отступами и скруглением: рабочие столы,
-  заголовок окна, CPU, память, время и дата, сеть, Bluetooth, раскладка, звук,
-  микрофон, яркость, профиль питания ASUS, батарея, меню выхода.
+  заголовок окна, CPU, память, время и дата, Wi-Fi (SSID и сигнал, переключатель),
+  скорость сети, Bluetooth, раскладка, звук, микрофон, яркость, профиль питания ASUS,
+  батарея, меню выхода.
 - **Уведомления, блокировка, меню выхода.** dunst/swaync, rofi/wlogout — в одной палитре.
   Экран блокировки X11 — как hyprlock: размытые обои, время, поле пароля,
   кнопки сна/выключения/перезагрузки и заряд батареи.
@@ -350,6 +351,7 @@ Scripts/check-packages.sh
 | `record.sh` | запись экрана (gpu-screen-recorder) |
 | `volume-control.sh`, `mic-control.sh`, `brightness-control.sh`, `asus-profile.sh` | звук, микрофон, яркость, профиль ASUS |
 | `bluetooth-status.sh`, `bluetooth-toggle.sh`, `mic-status.sh`, `net-status.sh` | модули панели |
+| `wifi-status.sh`, `wifi-toggle.sh`, `wifi-menu.sh` | Wi-Fi в панели: SSID и сигнал, вкл/выкл, меню выбора сети |
 | `idle-inhibitor.sh`, `idle-guard.sh` | запрет бездействия и его учёт |
 | `alttab-start.sh` | Alt+Tab в X11 |
 | `update-check.sh` | проверка обновлений (таймер) |
@@ -380,6 +382,8 @@ Scripts/check-packages.sh
   (`modules-left`, `modules-center`, `modules-right`). Скрипт запуска сам решает,
   показывать ли яркость, профиль ASUS и батарею — по наличию железа:
   `~/.config/bin/polybar-launch.sh main`.
+  Wi-Fi: клик по SSID — меню (включить/выключить, выбрать сеть), правый клик —
+  сразу включить или выключить радио (`wifi-menu.sh`, `wifi-toggle.sh`).
 - **Wayland**: `~/.config/waybar/config.jsonc` и `styles.css`.
 - Перезапуск: `Super+Escape` (скрыть/показать) или `~/.config/bin/polybar-launch.sh main`.
 

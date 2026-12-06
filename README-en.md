@@ -36,8 +36,9 @@ strips around popups.
 suspend/power/reboot buttons, battery and a blurred wallpaper (GTK + PAM,
 i3lock as fallback).
 - **One bar.** A rounded floating pill with workspaces, window title, CPU, memory,
-  clock/date, network, Bluetooth, keyboard layout, volume, microphone, brightness,
-  ASUS power profile, battery and a power menu.
+  clock/date, Wi-Fi (SSID and signal, with a toggle), network speed, Bluetooth,
+  keyboard layout, volume, microphone, brightness, ASUS power profile, battery and
+  a power menu.
 - **X11 for tools and agents.** `xdotool`, `wmctrl`, `import`/`maim`, `xclip` work in the
   X11 session. A server can run a headless desktop on `:98` for automation.
 - **Server profile.** SSH with limits and fail2ban, RDP (xrdp) running the i3 session,
@@ -236,7 +237,8 @@ System files installed: `/usr/share/xsessions/arch-setup-i3.desktop`,
   `matugen` regenerates every template listed in `~/.config/matugen/config.toml`;
   add your own with a new `[templates.name]` section.
 - **Bar:** polybar `[bar/main]` module lists in `~/.config/polybar/config.ini`;
-  waybar `config.jsonc` + `styles.css`.
+  waybar `config.jsonc` + `styles.css`. On X11, clicking the Wi-Fi label opens a menu
+  (toggle radio, pick a network); right click toggles the radio directly.
 - **Key bindings:** edit `~/.config/i3/config` (`i3-msg reload`) or
   `~/.config/hypr/hyprland/keybindings.lua` (`hyprctl reload`).
 - **GTK/Qt and scale:** `nwg-look` for GTK; on X11 run
