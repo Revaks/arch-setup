@@ -342,7 +342,7 @@ Scripts/check-packages.sh
 | `screenshot.sh`, `screenshot-zipline.sh`, `screenshot-chibisafe.sh` | скриншоты и загрузка |
 | `record.sh` | запись экрана (gpu-screen-recorder) |
 | `volume-control.sh`, `mic-control.sh`, `brightness-control.sh`, `asus-profile.sh` | звук, микрофон, яркость, профиль ASUS |
-| `bluetooth-status.sh`, `bluetooth-toggle.sh`, `mic-status.sh` | модули панели |
+| `bluetooth-status.sh`, `bluetooth-toggle.sh`, `mic-status.sh`, `net-status.sh` | модули панели |
 | `idle-inhibitor.sh`, `idle-guard.sh` | запрет бездействия и его учёт |
 | `alttab-start.sh` | Alt+Tab в X11 |
 | `update-check.sh` | проверка обновлений (таймер) |
@@ -505,6 +505,7 @@ Scripts/restore.sh ~/.config-backups/<дата>    # конкретную
 |---|---|
 | В X11 GTK-приложения светлые и мелкий текст | `~/.config/bin/xsettings-sync.sh`; проверьте, что установлен `xsettingsd` |
 | Буквенные сочетания не работают в русской раскладке | в X11 они заданы через `bindcode`; при своих привязках используйте `bindcode`, а не `bindsym` с буквой |
+| Win+L не блокирует экран | xss-lock должен быть запущен с `--session="$XDG_SESSION_ID"` (так в `xsession-init.sh`); проверьте `pgrep -a xss-lock` и перезайдите в сессию |
 | Панель выглядит без фона, модули «разбросаны» | не запущен `picom`: `~/.config/bin/picom-watch.sh &`; причина в `~/.cache/picom.log` |
 | Меню выхода показывает команды рядом с подписями | обновите конфиги: `Scripts/install.sh --only configs` |
 | Electron-приложение не запускается в X11 | в `~/.config/code-flags.conf` и `electron-flags.conf` должен быть `--ozone-platform-hint=auto`, а не `--ozone-platform=wayland` |

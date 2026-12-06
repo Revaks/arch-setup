@@ -20,7 +20,7 @@ done
 NET_IFACE="$(ip route show default 2>/dev/null | awk '{for (i = 1; i < NF; i++) if ($i == "dev") {print $(i + 1); exit}}')"
 export NET_IFACE
 
-right="network bluetooth tray xkb volume mic"
+right="network tray xkb volume mic"
 compgen -G "/sys/class/backlight/*" >/dev/null && right="$right backlight"
 command -v asusctl >/dev/null && right="$right powerprofile"
 compgen -G "/sys/class/power_supply/BAT*" >/dev/null && right="$right battery"

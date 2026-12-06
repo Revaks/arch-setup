@@ -23,6 +23,9 @@ W=1920 H=1080
 T="$(mktemp -d /tmp/arch-setup-shots.XXXXXX)"
 STUBS="$T/stubs"
 mkdir -p "$OUT" "$STUBS" "$T/shots"
+# Отдельный IPC-сокет: иначе i3-msg подключится к живой сессии пользователя,
+# если она запущена (i3-msg ищет сокет не только по DISPLAY).
+export I3SOCK="$T/i3.sock"
 
 # ───────────────────────── проверки ─────────────────────────
 need() {
@@ -116,7 +119,7 @@ env ARCH_SETUP_SHOTS=1 setsid dbus-run-session -- bash -c '
     echo "$DBUS_SESSION_BUS_ADDRESS" >'"$T"'/bus
     i3 -c '"$T"'/i3.conf >'"$T"'/i3.log 2>&1 &
     sleep 2
-    POLY_RIGHT="network bluetooth tray xkb volume mic backlight powerprofile battery power" \
+    POLY_RIGHT="network tray xkb volume mic backlight powerprofile battery power" \
         polybar -c '"$T"'/poly.ini main >'"$T"'/polybar.log 2>&1 &
     dunst -conf ~/.config/dunst/dunstrc >'"$T"'/dunst.log 2>&1 &
     ~/.config/bin/xsettings-sync.sh

@@ -37,7 +37,11 @@ if [ -z "$(pids_on_display clipmenud)" ]; then clipmenud & fi
 if [ "${ARCH_SETUP_HEADLESS:-}" != "1" ]; then
     # Блокировка экрана: по команде loginctl lock-session и перед уходом в сон
     if [ -z "$(pids_on_display xss-lock)" ]; then
-        xss-lock --ignore-xss --transfer-sleep-lock -- "$bin/lock.sh" &
+        # --session обязателен: без него xss-lock не находит сессию (NoSessionForPID)
+        # и не получает сигнал Lock, поэтому Win+L ничего не делал.
+        xss_args=(--ignore-xss --transfer-sleep-lock)
+        [ -n "${XDG_SESSION_ID:-}" ] && xss_args+=(--session="$XDG_SESSION_ID")
+        xss-lock "${xss_args[@]}" -- "$bin/lock.sh" &
     fi
 
     # Действия при бездействии — таймауты из hypridle.conf.
