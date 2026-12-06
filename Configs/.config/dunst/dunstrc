@@ -1,0 +1,68 @@
+# dunst — уведомления X11-сессии.
+#
+# Перенос стиля swaync/style.css и swaync/theme.css: карточка 500 px со скруглением 13 px,
+# полупрозрачный фон из палитры matugen, таймауты 5 / 10 / 0 секунд (low / normal / critical).
+# Файл целиком перегенерирует matugen (шаблон matugen/templates/dunstrc) — правки вносить в шаблон.
+
+[global]
+    origin = top-right
+    offset = (8, 48)
+    notification_limit = 5
+
+    width = 500
+    height = (0, 300)
+    gap_size = 8
+    separator_height = 2
+    padding = 7
+    horizontal_padding = 7
+    frame_width = 1
+    corner_radius = 13
+
+    font = Noto Sans 11
+    line_height = 0
+    markup = full
+    format = "<b>%s</b>\n%b"
+    alignment = left
+    vertical_alignment = center
+    show_age_threshold = 60
+    ellipsize = middle
+    word_wrap = yes
+    stack_duplicates = true
+    hide_duplicate_count = false
+    show_indicators = yes
+
+    icon_position = left
+    min_icon_size = 32
+    max_icon_size = 64
+    icon_theme = Papirus-Dark, Adwaita
+    enable_recursive_icon_lookup = true
+
+    sticky_history = yes
+    history_length = 50
+    browser = xdg-open
+    always_run_script = true
+    force_xwayland = false
+
+    mouse_left_click = close_current
+    mouse_middle_click = do_action
+    mouse_right_click = close_all
+
+[urgency_low]
+    timeout = 5
+    background = "#211f21f2"
+    foreground = "#e6e1e3"
+    frame_color = "#484648"
+
+[urgency_normal]
+    timeout = 10
+    background = "#211f21f2"
+    foreground = "#e6e1e3"
+    frame_color = "#484648"
+    highlight = "#cac5c7"
+
+[urgency_critical]
+    timeout = 0
+    background = "#211f21f2"
+    foreground = "#e6e1e3"
+    frame_color = "#ffb4ab"
+    highlight = "#cac5c7"

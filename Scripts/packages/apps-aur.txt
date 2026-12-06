@@ -1,0 +1,5 @@
+# AUR-приложения — профиль desktop.
+vscodium-bin            # редактор (Super+C)
+sioyek-dev              # читалка PDF для научных документов
+github-desktop-bin
+zcode                   # агентский клиент для работы с рабочим столом

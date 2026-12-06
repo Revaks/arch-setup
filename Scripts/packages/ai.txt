@@ -1,0 +1,6 @@
+# Локальные LLM и вычисления — необязательная группа.
+llama-cpp
+whisper-cpp
+clinfo
+spirv-headers
+vulkan-headers

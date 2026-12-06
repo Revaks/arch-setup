@@ -1,0 +1,15 @@
+[Unit]
+Description=arch-setup: рабочий стол i3 на невидимом X-сервере (для агентов и x11vnc)
+Documentation=file://%h/arch-setup/AGENTS.md
+Requires=arch-setup-xvfb.service
+After=arch-setup-xvfb.service
+
+[Service]
+Environment=DISPLAY=:98 XDG_SESSION_TYPE=x11 XDG_CURRENT_DESKTOP=i3 XDG_SESSION_DESKTOP=i3
+Environment=ARCH_SETUP_HEADLESS=1 QT_FONT_DPI=96
+ExecStart=/usr/bin/dbus-run-session -- /usr/bin/i3
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target

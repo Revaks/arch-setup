@@ -1,0 +1,6 @@
+# AUR-пакеты X11-окружения (профили desktop и server).
+xidlehook               # действия при бездействии (аналог hypridle)
+i3lock-color            # экран блокировки (аналог hyprlock)
+xkb-switch              # переключатель раскладки для панели и скриптов
+alttab                  # Alt+Tab
+magnus                  # лупа (Super+Z)

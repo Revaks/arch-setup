@@ -1,0 +1,57 @@
+@import "$HOME/.config/wlogout/colors.css";
+
+
+* {
+    background-image: none;
+    font-family: "JetBrainsMono Nerd Font";
+    font-size: 15px;
+    box-shadow: none;
+    text-shadow: none;
+}
+
+window {
+    background-color: @wl-bg;
+}
+
+button {
+    color: @wl-button-fg;
+    font-weight: bold;
+    background-color: @wl-button-bg;
+    outline-style: none;
+    border: none;
+    background-repeat: no-repeat;
+    background-position: center 38%;
+    background-size: 30%;
+    border-radius: 24px;
+    margin: ${vmr}px ${mgn}px;
+}
+
+button:focus,
+button:hover {
+    background-color: @wl-button-hover;
+    background-size: 34%;
+}
+
+#lock {
+    background-image: image(url("$HOME/.config/wlogout/icons/lock.png"), url("/usr/share/wlogout/icons/lock.png"), url("/usr/local/share/wlogout/icons/lock.png"));
+}
+
+#logout {
+    background-image: image(url("$HOME/.config/wlogout/icons/logout.png"), url("/usr/share/wlogout/icons/logout.png"), url("/usr/local/share/wlogout/icons/logout.png"));
+}
+
+#suspend {
+    background-image: image(url("$HOME/.config/wlogout/icons/suspend.png"), url("/usr/share/wlogout/icons/suspend.png"), url("/usr/local/share/wlogout/icons/suspend.png"));
+}
+
+#poweroff {
+    background-image: image(url("$HOME/.config/wlogout/icons/shutdown.png"), url("/usr/share/wlogout/icons/shutdown.png"), url("/usr/local/share/wlogout/icons/shutdown.png"));
+}
+
+#hibernate {
+    background-image: image(url("$HOME/.config/wlogout/icons/hibernate.png"), url("/usr/share/wlogout/icons/hibernate.png"), url("/usr/local/share/wlogout/icons/hibernate.png"));
+}
+
+#reboot {
+    background-image: image(url("$HOME/.config/wlogout/icons/reboot.png"), url("/usr/share/wlogout/icons/reboot.png"), url("/usr/local/share/wlogout/icons/reboot.png"));
+}

@@ -1,0 +1,10 @@
+arch-setup
+
+Design direction and part of the configuration are derived from
+retrilzzy/dotfiles — https://github.com/retrilzzy/dotfiles
+Copyright (c) retrilzzy. The original repository declares no license file;
+files inherited from it retain their original authorship.
+
+Everything added in this repository — the X11/i3 session, installer, server
+tooling, screenshots, logo, banner and wallpaper — is
+Copyright (c) 2026 Revaks and licensed under the MIT License (see LICENSE).

@@ -1,0 +1,10 @@
+[Unit]
+Description=arch-setup: невидимый X-сервер :98 для «безголового» рабочего стола
+
+[Service]
+ExecStart=/usr/bin/Xvfb :98 -screen 0 1920x1080x24 -nolisten tcp
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=default.target

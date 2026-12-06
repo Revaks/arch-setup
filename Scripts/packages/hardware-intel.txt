@@ -1,0 +1,2 @@
+# Микрокод CPU.
+intel-ucode

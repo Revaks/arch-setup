@@ -1,0 +1,53 @@
+# Рабочий стол Hyprland (Wayland) — профиль desktop.
+hyprland
+uwsm                    # запуск Hyprland через systemd (user units для приложений)
+hyprlock
+hypridle
+waybar
+swaync
+awww                    # анимированная смена обоев
+kitty
+nwg-look                # тема/иконки/курсор GTK
+hyprshot                # скриншоты (Print, Shift+Print)
+gpu-screen-recorder     # запись экрана (Super+Shift+R)
+brightnessctl
+imagemagick
+playerctl
+satty                   # разметка скриншотов
+wl-clipboard
+wl-clip-persist         # история буфера обмена
+gdm                     # экран входа; умеет запускать и Wayland-, и X11-сессии
+polkit-gnome            # диалоги пароля для привилегированных действий
+gnome-keyring           # связка ключей (секреты приложений)
+network-manager-applet
+bluez
+bluez-utils
+blueman
+pipewire-audio
+pipewire-jack
+pavucontrol
+power-profiles-daemon
+
+# Порталы (доступ приложений к экрану, файлам и настройкам)
+xdg-desktop-portal
+xdg-desktop-portal-hyprland
+xdg-desktop-portal-gtk
+xdg-desktop-portal-wlr
+xdg-utils
+xdg-user-dirs
+
+# Приложения рабочего стола
+nautilus                # файловый менеджер
+
+# Оформление
+mesa
+adw-gtk-theme
+gnome-themes-extra
+inter-font
+noto-fonts
+noto-fonts-cjk
+noto-fonts-emoji
+noto-fonts-extra
+papirus-icon-theme
+ttf-jetbrains-mono-nerd
+ttf-nerd-fonts-symbols

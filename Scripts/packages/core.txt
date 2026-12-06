@@ -1,0 +1,52 @@
+# Базовая система: нужно и рабочей станции, и домашнему серверу.
+# Ставится всегда (все профили).
+base
+base-devel
+linux
+linux-headers
+linux-firmware
+grub
+efibootmgr
+os-prober
+networkmanager
+openssh
+acpid
+
+# Инструменты администрирования
+gum                     # интерфейс самого установщика (диалоги в терминале)
+git
+curl
+wget
+aria2
+rsync
+unzip
+zip
+jq
+bc
+file
+which
+pacman-contrib          # paccache, checkupdates
+reflector                # свежий список зеркал по таймеру
+pkgfile                  # подсказка «в каком пакете команда», если её нет
+man-db
+man-pages
+texinfo
+smartmontools           # здоровье дисков (smartctl)
+net-tools                # ss, ifconfig, route
+bind                     # dig, nslookup
+traceroute
+mtr
+lsof
+strace
+socat
+
+# Повседневные утилиты командной строки
+nano
+neovim
+zsh
+lsd
+fd
+ripgrep
+btop
+fastfetch
+trash-cli

@@ -1,0 +1,6 @@
+[Unit]
+Description=arch-setup: резервная копия (restic)
+
+[Service]
+Type=oneshot
+ExecStart=%h/.config/bin/backup.sh backup

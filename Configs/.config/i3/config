@@ -1,0 +1,251 @@
+#######################################################################
+#  i3 — X11-сессия dotfiles
+#
+#  Перенос конфигурации Hyprland (~/.config/hypr/hyprland/*.lua) на X11:
+#  те же клавиши, правила окон и внешний вид. Композитор — picom,
+#  панель — polybar, уведомления — dunst.
+#  Справка: https://i3wm.org/docs/userguide.html
+#######################################################################
+
+### Программы (как в hyprland/keybindings.lua)
+set $terminal kitty
+set $fileManager nautilus
+set $editor vscodium
+set $browser firefox
+set $passwordManager keepassxc
+set $bin $HOME/.config/bin
+set $wallpapers $HOME/Pictures/Wallpapers
+set $mod Mod4
+
+
+### Внешний вид
+# Цвета берутся из ~/.Xresources (их генерирует matugen по обоям); после решётки — запасные значения.
+set_from_resource $bg       i3.background       #211f21
+set_from_resource $fg       i3.text             #e6e1e3
+set_from_resource $fg_dim   i3.text_dim         #cac5c7
+set_from_resource $active   i3.border.active    #939091
+set_from_resource $inactive i3.border.inactive  #484648
+set_from_resource $urgent   i3.urgent           #f7668f
+
+# class                 border    backgr.   text    indicator child_border
+client.focused          $active   $active   $fg     $active   $active
+client.focused_inactive $inactive $inactive $fg_dim $inactive $inactive
+client.unfocused        $inactive $inactive $fg_dim $inactive $inactive
+client.urgent           $urgent   $urgent   $fg     $urgent   $urgent
+client.placeholder      $inactive $inactive $fg_dim $inactive $inactive
+client.background       $bg
+
+# Рамка 2 px без заголовков, как border_size = 2 в Hyprland
+default_border pixel 2
+default_floating_border pixel 2
+hide_edge_borders none
+
+# Отступы: gaps_in = 4, gaps_out = 7
+gaps inner 4
+gaps outer 7
+smart_gaps off
+
+font pango:JetBrainsMono Nerd Font 10
+
+
+### Общее
+# follow_mouse = 1
+focus_follows_mouse yes
+# focus_on_activate = true
+focus_on_window_activation focus
+# Не перескакивать на противоположный край экрана
+focus_wrapping no
+mouse_warping output
+popup_during_fullscreen smart
+tiling_drag modifier titlebar
+
+# Super + ЛКМ — перемещать, Super + ПКМ — менять размер
+floating_modifier $mod
+
+
+### Автозапуск
+# Настройки сессии: раскладка, numlock, буфер обмена, блокировка, бездействие, жесты
+exec --no-startup-id $bin/xsession-init.sh
+
+# Композитор: блюр, скругления, прозрачность (перезапускается, если упадёт)
+exec --no-startup-id $bin/picom-watch.sh
+
+# Обои + цветовая палитра matugen
+exec --no-startup-id $bin/restore-wall.sh
+
+# Уведомления
+exec --no-startup-id dunst
+
+# Переключатель окон по Alt+Tab
+exec --no-startup-id $bin/alttab-start.sh
+exec --no-startup-id touchegg --client # жесты тачпада; на X11 демон touchegg не нужен
+
+# Трей: сеть и Bluetooth
+exec --no-startup-id nm-applet
+exec --no-startup-id blueman-applet
+
+# Парольные запросы (polkit)
+exec --no-startup-id /usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1
+
+# Связка ключей (при входе через GDM уже запущена)
+exec --no-startup-id pgrep -x gnome-keyring-d >/dev/null || gnome-keyring-daemon --start --components=secrets
+
+# Лаунчер Vicinae
+exec --no-startup-id vicinae server --replace
+
+# Тема GTK/Qt применяется при каждом входе
+
+# Панель (перезапускается при перезагрузке i3)
+exec_always --no-startup-id $bin/polybar-launch.sh main
+
+
+### Клавиши
+# -- Запуск приложений
+bindsym $mod+w exec --no-startup-id $terminal
+bindsym $mod+Shift+w exec --no-startup-id kitty --class kitty-float
+bindsym $mod+e exec --no-startup-id $fileManager
+bindsym $mod+c exec --no-startup-id $editor
+bindsym $mod+b exec --no-startup-id $browser
+bindsym $mod+k exec --no-startup-id $passwordManager
+
+bindsym $mod+Shift+e exec --no-startup-id vicinae vicinae://launch/core/search-emojis
+bindsym $mod+r exec --no-startup-id vicinae toggle
+bindsym $mod+v exec --no-startup-id vicinae vicinae://launch/clipboard/history
+bindsym $mod+n exec --no-startup-id dunstctl history-pop
+
+# -- Обои
+bindsym $mod+Mod1+p exec --no-startup-id $bin/change-wall.sh $wallpapers
+bindsym $mod+Shift+p exec --no-startup-id $bin/wall-selector.sh $wallpapers
+
+# -- Панель
+bindsym $mod+Escape exec --no-startup-id $bin/toggle-bar.sh
+
+# -- Микрофон
+bindsym $mod+m exec --no-startup-id $bin/mic-control.sh m
+
+# -- Запись экрана
+bindsym $mod+Shift+r exec --no-startup-id $bin/record.sh
+
+# -- Сессия и питание
+bindsym $mod+l exec --no-startup-id loginctl lock-session
+bindsym $mod+p exec --no-startup-id $bin/logout-launch.sh
+bindsym $mod+Shift+Escape exec --no-startup-id i3-msg exit   # выход из сессии
+bindsym $mod+Mod1+d exec --no-startup-id xset dpms force off  # выключить экран
+bindsym $mod+Mod1+s exec --no-startup-id systemctl suspend    # блокировка перед сном — в xss-lock
+
+# -- Скриншоты
+bindsym Print exec --no-startup-id $bin/screenshot.sh output
+bindsym Shift+Print exec --no-startup-id $bin/screenshot.sh region
+bindsym $mod+Shift+s exec --no-startup-id $bin/screenshot.sh satty
+bindsym $mod+Print exec --no-startup-id $bin/screenshot-zipline.sh
+
+# -- Лупа (аналог zoom курсора)
+bindsym $mod+z exec --no-startup-id $bin/zoom-toggle.sh
+bindsym $mod+Shift+z exec --no-startup-id pkill -x magnus
+
+# -- Окна
+bindsym $mod+Shift+q kill
+bindsym $mod+d layout toggle split    # togglesplit
+bindsym $mod+Shift+a split toggle     # направление следующего разделения
+bindsym $mod+f floating toggle
+bindsym $mod+s sticky toggle          # закрепить поверх рабочих столов (плавающие окна)
+bindsym $mod+a exec --no-startup-id $bin/window-maximize.sh
+bindsym F11 fullscreen toggle
+bindsym $mod+Mod1+f fullscreen toggle
+# Alt+Tab переключает alttab (запущен в автозапуске и сам перехватывает клавиши)
+
+# -- Фокус: Super + стрелки
+bindsym $mod+Left exec --no-startup-id $bin/focus-dir.sh left
+bindsym $mod+Right exec --no-startup-id $bin/focus-dir.sh right
+bindsym $mod+Up exec --no-startup-id $bin/focus-dir.sh up
+bindsym $mod+Down exec --no-startup-id $bin/focus-dir.sh down
+
+# -- Размер: Super + Ctrl + стрелки
+bindsym $mod+Ctrl+Right resize grow width 24 px or 24 ppt
+bindsym $mod+Ctrl+Left resize shrink width 24 px or 24 ppt
+bindsym $mod+Ctrl+Up resize shrink height 24 px or 24 ppt
+bindsym $mod+Ctrl+Down resize grow height 24 px or 24 ppt
+
+# -- Перемещение: Super + Shift + стрелки
+bindsym $mod+Shift+Left [floating] move left 40 px; [tiling] move left
+bindsym $mod+Shift+Right [floating] move right 40 px; [tiling] move right
+bindsym $mod+Shift+Up [floating] move up 40 px; [tiling] move up
+bindsym $mod+Shift+Down [floating] move down 40 px; [tiling] move down
+
+# -- Рабочие столы: Super + [0-9]
+bindsym $mod+1 workspace 1
+bindsym $mod+2 workspace 2
+bindsym $mod+3 workspace 3
+bindsym $mod+4 workspace 4
+bindsym $mod+5 workspace 5
+bindsym $mod+6 workspace 6
+bindsym $mod+7 workspace 7
+bindsym $mod+8 workspace 8
+bindsym $mod+9 workspace 9
+bindsym $mod+0 workspace 10
+
+# -- Отправить окно на рабочий стол: Super + Shift + [0-9]
+bindsym $mod+Shift+1 move container to workspace 1
+bindsym $mod+Shift+2 move container to workspace 2
+bindsym $mod+Shift+3 move container to workspace 3
+bindsym $mod+Shift+4 move container to workspace 4
+bindsym $mod+Shift+5 move container to workspace 5
+bindsym $mod+Shift+6 move container to workspace 6
+bindsym $mod+Shift+7 move container to workspace 7
+bindsym $mod+Shift+8 move container to workspace 8
+bindsym $mod+Shift+9 move container to workspace 9
+bindsym $mod+Shift+0 move container to workspace 10
+
+# -- Специальный рабочий стол (scratchpad)
+bindsym $mod+Tab exec --no-startup-id $bin/workspace-toggle.sh scratchpad
+bindsym $mod+Shift+Tab move container to workspace scratchpad
+
+# -- Мультимедиа
+bindsym $mod+F3 exec --no-startup-id $bin/volume-control.sh d
+bindsym $mod+F4 exec --no-startup-id $bin/volume-control.sh i
+bindsym $mod+F5 exec --no-startup-id wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle
+
+bindsym XF86AudioLowerVolume exec --no-startup-id $bin/volume-control.sh d
+bindsym XF86AudioRaiseVolume exec --no-startup-id $bin/volume-control.sh i
+bindsym XF86AudioMute exec --no-startup-id $bin/volume-control.sh m
+bindsym XF86AudioMicMute exec --no-startup-id $bin/mic-control.sh m
+bindsym XF86MonBrightnessDown exec --no-startup-id $bin/brightness-control.sh -o d
+bindsym XF86MonBrightnessUp exec --no-startup-id $bin/brightness-control.sh -o i
+
+bindsym XF86AudioNext exec --no-startup-id playerctl next
+bindsym XF86AudioPause exec --no-startup-id playerctl play-pause
+bindsym XF86AudioPlay exec --no-startup-id playerctl play-pause
+bindsym XF86AudioPrev exec --no-startup-id playerctl previous
+
+
+### Правила окон (перенос hyprland/rules.lua)
+# Калькулятор
+for_window [class="^org\.gnome\.Calculator$"] floating enable, resize set width 400 px height 500 px, move position center
+
+# Общие плавающие окна
+for_window [class="(?i)^(pavucontrol|nm-connection-editor|blueman-manager|nekobox|waypaper)$"] floating enable, resize set width 50 ppt height 50 ppt, move position center
+
+# Терминал в плавающем окне (Super+Shift+W)
+for_window [class="^kitty-float$"] floating enable, resize set width 700 px height 400 px, move position 60 ppt 10 ppt
+
+# Диалоги
+for_window [title="^(Open Files?|Pick Files?|Choose Files|Choose a file|Select a File|Choose wallpaper|Open Folders?|Add Folders?( to Workspace)?|Save As|Library|File Upload|.*wants to (save|open))$"] floating enable, resize set width 50 ppt height 50 ppt, move position center
+
+# Картинка в картинке
+for_window [title="^(Picture.?in.?[Pp]icture)$"] floating enable, sticky enable, border none, resize set width 25 ppt height 25 ppt, move position 71 ppt 13 ppt
+
+# KDE Connect
+no_focus [class="^org\.kde\.kdeconnect\.daemon$"]
+for_window [class="^org\.kde\.kdeconnect\.daemon$"] floating enable
+
+# Steam
+for_window [class="^steam$" title="^Steam$"] floating disable
+for_window [class="^steam$" title="^(Steam Settings|Shutdown)$"] floating enable, move position center
+
+
+### Штатная панель i3bar скрыта: панель запускает polybar
+bar {
+    mode hide
+    modifier None
+    tray_output none
+}

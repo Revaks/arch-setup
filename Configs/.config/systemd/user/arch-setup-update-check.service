@@ -1,0 +1,6 @@
+[Unit]
+Description=arch-setup: проверить обновления пакетов
+
+[Service]
+Type=oneshot
+ExecStart=%h/.config/bin/update-check.sh

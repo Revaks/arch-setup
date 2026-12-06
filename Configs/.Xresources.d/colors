@@ -1,0 +1,9 @@
+! Цвета для i3 — те же, что border в Hyprland (hyprland/colors.lua) и панель waybar.
+! Генерируется matugen — не редактировать вручную.
+
+i3.background:      #211f21
+i3.text:            #e6e1e3
+i3.text_dim:        #cac5c7
+i3.border.active:   #939091
+i3.border.inactive: #484648
+i3.urgent:          #ffb4ab

@@ -1,0 +1,80 @@
+# Инструменты DevOps — ставятся в обоих профилях (по возможности из официальных репозиториев).
+
+# Контейнеры
+docker
+docker-compose
+podman
+podman-compose
+buildah
+skopeo
+dive                    # изучение слоёв образа
+ctop
+lazydocker
+distrobox               # изолированные окружения разработки на контейнерах
+crane                   # работа с образами в registry без демона
+trivy                   # сканер уязвимостей образов, IaC и зависимостей
+
+# Kubernetes
+kubectl
+helm
+k9s                     # терминальный UI для кластера
+kubectx                 # переключение контекстов и namespace (kubectx + kubens)
+kind                    # кластер в docker
+minikube
+stern                   # логи подов
+kustomize
+helmfile
+kubeseal                # sealed-secrets
+krew                    # менеджер плагинов kubectl
+
+# Infrastructure as Code и CI
+terraform
+opentofu
+ansible
+ansible-lint
+packer
+pre-commit
+tflint
+yamllint
+shfmt
+act                     # запуск GitHub Actions локально
+
+# Секреты и TLS
+sops
+age
+mkcert                  # локальный удостоверяющий центр для разработки
+step-cli                # smallstep CLI: сертификаты и шаги PKI
+cosign                  # подпись образов
+
+# Сеть и диагностика
+nmap
+tcpdump
+wireshark-cli           # tshark
+iperf3
+nload
+bandwhich
+ethtool
+whois
+openbsd-netcat
+dog                     # DNS-клиент с понятным выводом
+gping
+
+# Терминал и командная строка
+tmux
+zellij
+atuin                   # история команд с синхронизацией и поиском
+direnv
+fzf
+zoxide
+bat
+yq
+xh                      # curl с удобным выводом
+lazygit
+git-delta
+tealdeer                # tldr-подсказки по командам
+dust
+duf
+procs
+hyperfine
+just
+task                    # Taskfile

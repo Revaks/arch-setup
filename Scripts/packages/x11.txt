@@ -1,0 +1,30 @@
+# X11-окружение i3 — вторая сессия рабочего стола и сессия для удалённого доступа
+# (профили desktop и server).
+xorg-server
+xorg-xinit
+xorg-xrandr
+xorg-xrdb               # xrdb — ресурсы X (цвета i3, курсор)
+xorg-xsetroot
+xorg-xinput
+xf86-input-libinput
+xorg-server-xvfb        # невидимый X-сервер для «безголовой» сессии (агенты, x11vnc)
+i3-wm
+picom                   # композитор: блюр, скругления, прозрачность
+polybar                 # панель (аналог waybar)
+dunst                   # уведомления (аналог swaync)
+rofi                    # меню выхода и диалоги
+feh                     # обои
+maim                    # скриншоты
+slop                    # выделение области
+clipmenu                # история буфера обмена
+xss-lock                # блокировка экрана
+xclip
+xdotool                 # управление окнами скриптами и агентами
+wmctrl
+numlockx
+xsettingsd              # отдаёт GTK тему/шрифты/масштаб в X11
+libvncserver            # модуль VNC для Remmina
+dmenu
+zenity
+bc
+xorg-xauth

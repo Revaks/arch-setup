@@ -1,0 +1,23 @@
+# Приложения — профиль desktop.
+firefox                 # браузер по умолчанию
+keepassxc               # менеджер паролей
+zenity
+
+# Документы
+libreoffice-still
+calibre
+tesseract               # OCR
+tesseract-data-eng
+tesseract-data-rus
+
+# Удалённый доступ (клиенты)
+remmina                 # RDP/VNC/SSH-клиент
+freerdp
+
+# Система и мониторинг
+mission-center          # диспетчер задач
+psensor                 # температуры
+github-cli
+
+# Прочее
+steam

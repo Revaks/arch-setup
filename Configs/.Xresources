@@ -1,0 +1,16 @@
+! Ресурсы X11 для сессии i3 (загружаются xrdb при старте).
+! Цвета генерирует matugen в .Xresources.d/colors.
+
+! Курсор как в Hyprland (XCURSOR_SIZE / XCURSOR_THEME)
+Xcursor.theme: Bibata-Modern-Classic
+Xcursor.size: 20
+
+! Масштаб 1:1, как в Wayland. GTK берёт свой масштаб текста (text-scaling-factor)
+! из XSETTINGS, а для Qt он в X11 принудительно отключён (QT_FONT_DPI=96 в .desktop-файле сессии).
+Xft.dpi: 96
+Xft.antialias: true
+Xft.hinting: true
+Xft.hintstyle: hintslight
+Xft.rgba: rgb
+
+#include ".Xresources.d/colors"

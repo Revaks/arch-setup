@@ -1,0 +1,9 @@
+// arch-setup — управление цветовыми профилями без запроса пароля.
+// В сессии xrdp у процессов нет logind-контекста, поэтому colord каждый раз
+// спрашивает пароль через polkit; для администраторов (wheel) разрешаем сразу.
+polkit.addRule(function (action, subject) {
+    if (action.id.indexOf("org.freedesktop.color-manager.") === 0 &&
+        subject.isInGroup("wheel")) {
+        return polkit.Result.YES;
+    }
+});

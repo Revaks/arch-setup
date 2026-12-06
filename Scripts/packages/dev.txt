@@ -1,0 +1,46 @@
+# Разработка ПО — необязательная группа (профиль desktop).
+go
+rust
+clang
+npm
+uv
+python-pip
+qtcreator
+devtools                # сборка пакетов Arch
+bats                    # тесты shell-скриптов
+shellcheck
+tree-sitter-cli
+subversion
+android-tools
+sshpass
+
+# Контейнеры
+docker
+docker-compose
+
+# Виртуализация
+libvirt
+qemu-base
+qemu-chardev-spice
+qemu-audio-spice
+qemu-hw-display-qxl
+qemu-ui-spice-core
+qemu-ui-spice-app
+qemu-ui-gtk
+virt-install
+virt-manager
+virt-viewer
+swtpm
+edk2-ovmf
+dnsmasq
+spice
+
+# ISO и загрузочные носители
+archiso
+libisoburn
+squashfs-tools
+wimlib
+dosfstools
+exfatprogs
+gptfdisk
+mtools

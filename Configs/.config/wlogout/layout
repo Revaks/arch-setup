@@ -1,0 +1,41 @@
+{
+    "label": "lock",
+    "action": "loginctl lock-session",
+    "text": "Блокировка",
+    "keybind": "l"
+}
+
+{
+    "label": "hibernate",
+    "action": "systemctl hibernate",
+    "text": "Гибернация",
+    "keybind": "h"
+}
+
+{
+    "label": "logout",
+    "action": "hyprctl dispatch exit 0",
+    "text": "Выход",
+    "keybind": "e"
+}
+
+{
+    "label": "poweroff",
+    "action": "systemctl poweroff",
+    "text": "Выключить",
+    "keybind": "p"
+}
+
+{
+    "label": "suspend",
+    "action": "systemctl suspend",
+    "text": "Сон",
+    "keybind": "s"
+}
+
+{
+    "label": "reboot",
+    "action": "systemctl reboot",
+    "text": "Перезагрузка",
+    "keybind": "r"
+}

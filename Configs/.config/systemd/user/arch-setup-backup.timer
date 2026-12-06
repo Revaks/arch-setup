@@ -1,0 +1,12 @@
+[Unit]
+Description=arch-setup: резервная копия каждый день в 03:30
+# Таймер выключен по умолчанию: сначала настройте ~/.config/arch-setup/backup.env,
+# затем  systemctl --user enable --now arch-setup-backup.timer
+
+[Timer]
+OnCalendar=*-*-* 03:30:00
+Persistent=true
+RandomizedDelaySec=15m
+
+[Install]
+WantedBy=timers.target

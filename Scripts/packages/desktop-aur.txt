@@ -1,0 +1,8 @@
+# AUR-пакеты рабочего стола Hyprland — профиль desktop.
+waypaper                # выбор обоев
+wlogout                 # меню выхода
+vicinae-bin             # лаунчер (Alt+Space)
+matugen-bin             # палитра по обоям
+qt5ct-kde               # настройка Qt5 под тему
+qt6ct-kde               # настройка Qt6 под тему
+darkly-bin              # стиль Qt

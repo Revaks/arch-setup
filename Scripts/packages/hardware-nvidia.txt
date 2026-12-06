@@ -1,0 +1,7 @@
+# NVIDIA (драйвер open — для Turing и новее; lib32-* нужен Steam и требует репозиторий multilib).
+nvidia-open
+nvidia-prime
+nvidia-settings
+nvidia-utils
+lib32-nvidia-utils
+opencl-nvidia
