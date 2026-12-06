@@ -104,6 +104,9 @@ exec --no-startup-id vicinae server --replace
 
 # Панель (перезапускается при перезагрузке i3)
 exec_always --no-startup-id $bin/polybar-launch.sh main
+# Панель — override-redirect, i3 сам не убирает её под полноэкранным окном:
+# скрываем на время F11/видео и возвращаем после
+exec --no-startup-id $bin/bar-fullscreen-watch.sh
 
 
 ### Клавиши

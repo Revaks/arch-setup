@@ -343,6 +343,7 @@ Scripts/check-packages.sh
 | `power-menu.sh` | меню выхода для X11 (rofi) |
 | `logout-launch.sh` | меню выхода: wlogout в Wayland, rofi в X11 |
 | `polybar-launch.sh`, `toggle-bar.sh` | запуск панели на всех экранах, скрыть/показать |
+| `bar-fullscreen-watch.sh` | скрывает панель под полноэкранным окном (F11, видео) и возвращает обратно |
 | `picom-watch.sh` | композитор с перезапуском и запасным backend |
 | `dwindle-exec.sh` | запуск приложения с разбиением по длинной стороне (dwindle) |
 | `focus-dir.sh` | направленный фокус (в том числе с плавающих окон) |
