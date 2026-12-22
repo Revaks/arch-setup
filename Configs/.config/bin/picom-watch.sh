@@ -12,6 +12,8 @@ fails=0
 backend=""
 while true; do
     started=$(date +%s)
+    # $backend — пусто или «--backend xrender»: word split намеренный
+    # shellcheck disable=SC2086
     picom --config "$config" $backend >>"$log" 2>&1
     code=$?
     # Упал сразу после старта — скорее всего, в этой сессии нет GLX (xrdp, драйвер без 3D).

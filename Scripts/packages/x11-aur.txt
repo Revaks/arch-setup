@@ -4,3 +4,4 @@ i3lock-color            # экран блокировки (аналог hyprlock
 xkb-switch              # переключатель раскладки для панели и скриптов
 alttab                  # Alt+Tab
 magnus                  # лупа (Super+Z)
+touchegg                # жесты тачпада (exec в i3/config)

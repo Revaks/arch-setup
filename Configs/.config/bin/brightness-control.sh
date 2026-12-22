@@ -8,14 +8,20 @@ Valid actions are:
     i -- <i>ncrease brightness [+5%]
     d -- <d>ecrease brightness [-5%]
 EOF
+    exit 1
 }
 
 # Get the current brightness percentage and device name
+# brightnessctl -m: Device,Description,Class,Actual,Percent,Max — один вызов на все поля
 get_brightness() {
-    brightness=$(brightnessctl -m | grep -o '[0-9]\+%' | head -c-2)
-    device=$(brightnessctl -m | head -n 1 | awk -F',' '{print $1}' | sed 's/_/ /g; s/\<./\U&/g') # Get device name
-    current_brightness=$(brightnessctl -m | head -n 1 | awk -F',' '{print $3}')                  # Get current brightness
-    max_brightness=$(brightnessctl -m | head -n 1 | awk -F',' '{print $5}')                      # Get max brightness
+    local line
+    line=$(brightnessctl -m 2>/dev/null | head -n 1)
+    [ -n "$line" ] || print_error
+    brightness=$(printf '%s' "$line" | grep -o '[0-9]\+%' | head -c-2)
+    device=$(printf '%s' "$line" | awk -F',' '{print $1}' | sed 's/_/ /g; s/\<./\U&/g') # Get device name
+    current_brightness=$(printf '%s' "$line" | awk -F',' '{print $3}')                  # Get current brightness
+    max_brightness=$(printf '%s' "$line" | awk -F',' '{print $5}')                      # Get max brightness
+    [[ $brightness =~ ^[0-9]+$ ]] || print_error
 }
 get_brightness
 

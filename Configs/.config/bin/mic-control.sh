@@ -24,7 +24,8 @@ notify_mute() {
 
 # Handle sensitivity changes
 action_volume() {
-    current_vol=$(pactl get-source-volume @DEFAULT_SOURCE@ | grep -m1 'Volume:' | awk '{print $5}' | sed 's/%//')
+    current_vol=$(pactl get-source-volume @DEFAULT_SOURCE@ 2>/dev/null | grep -m1 'Volume:' | awk '{print $5}' | sed 's/%//')
+    [[ $current_vol =~ ^[0-9]+$ ]] || { echo "mic-control: нет данных pactl" >&2; exit 1; }
 
     case "${1}" in
     i)

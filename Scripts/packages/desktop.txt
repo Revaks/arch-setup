@@ -9,6 +9,8 @@ awww                    # анимированная смена обоев
 kitty
 nwg-look                # тема/иконки/курсор GTK
 hyprshot                # скриншоты (Print, Shift+Print)
+grim                    # Wayland-скриншоты (record.sh, session-lib.sh; зависимость hyprshot, но нужен напрямую)
+slurp                   # выбор области (record.sh, session-lib.sh; зависимость hyprshot, но нужен напрямую)
 gpu-screen-recorder     # запись экрана (Super+Shift+R)
 brightnessctl
 imagemagick
