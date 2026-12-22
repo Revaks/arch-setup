@@ -54,6 +54,8 @@ start_webcam_overlay() {
         fi
     done
 
+    # $video_size_arg — «-video_size 640x360» или пусто: word split намеренный
+    # shellcheck disable=SC2086
     ffplay -f v4l2 $video_size_arg -framerate 30 /dev/video0 \
         -vf "scale=${target_width}:-1" \
         -window_title "WebcamOverlay" \
@@ -75,6 +77,8 @@ start_screenrecording() {
     notify-send "Screen recording" "Starting recording to $filename" -t 1000 -i record-desktop
     sleep 1.1
 
+    # $audio_args — «-a default_output|default_input» или пусто: word split намеренный
+    # shellcheck disable=SC2086
     gpu-screen-recorder -w "$@" -f 60 -c mp4 -o "$filename" $audio_args &
 
     toggle_screenrecording_indicator

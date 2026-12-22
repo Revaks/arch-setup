@@ -2,8 +2,12 @@
 
 # Get CPU clock speeds
 freqlist=$(awk '/cpu MHz/ {print $4}' /proc/cpuinfo)                                                      # Extract clock speed in MHz
-maxfreq=$(sed 's/...$//' /sys/devices/system/cpu/cpu0/cpufreq/cpuinfo_max_freq)                           # Max CPU frequency
-frequency=$(echo "$freqlist" | tr ' ' '\n' | awk "{sum+=\$1} END {printf \"%.0f/$maxfreq MHz\", sum/NR}") # Average frequency
+maxfreq=$(sed 's/...$//' /sys/devices/system/cpu/cpu0/cpufreq/cpuinfo_max_freq 2>/dev/null)               # Max CPU frequency
+if [ -n "$freqlist" ]; then
+    frequency=$(printf '%s\n' "$freqlist" | awk "{sum+=\$1} END {printf \"%.0f/%s MHz\", sum/NR, \"$maxfreq\"}") # Average frequency
+else
+    frequency="n/a"
+fi
 
 # Get CPU temperature in Celsius
 temp=$(sensors | awk '/Package id 0/ {print $4}' | awk -F '[+.]' '{print $2}') # Package temperature
@@ -23,7 +27,8 @@ eval_ico() {
     echo "$set_ico" | jq -r --arg aky "$key" --arg avl "$map_ico" '.[$aky] | .[$avl]' # Get the corresponding icon
 }
 
-thermo=$(eval_ico thermo "$temp") # Get temperature icon
+# eval_ico ждёт число (--argjson): при N/A иконка берётся от 0, текст остаётся N/A
+thermo=$(eval_ico thermo "$([[ $temp =~ ^[0-9]+(\.[0-9]+)?$ ]] && printf '%s' "$temp" || printf '0')")
 
 tooltip="Clock Speed: ${frequency}"
 

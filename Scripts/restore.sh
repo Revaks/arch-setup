@@ -63,7 +63,7 @@ echo "${CYAN}Доступные копии:${RESET}"
 for i in "${!backups[@]}"; do
     echo "  $((i + 1))) ${backups[$i]}"
 done
-read -rp "$(echo "${CYAN}Номер копии для восстановления: ${RESET}")" choice
+read -rp "${CYAN}Номер копии для восстановления: ${RESET}" choice
 [[ $choice =~ ^[0-9]+$ ]] && [ "$choice" -ge 1 ] && [ "$choice" -le "${#backups[@]}" ] || {
     echo "${RED}Неверный номер.${RESET}" >&2
     exit 1

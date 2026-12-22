@@ -8,10 +8,7 @@ ref https://github.com/kovidgoyal/kitty/blob/master/kittens/hints/main.py
 """
 
 import re
-from kitty.clipboard import (
-        set_primary_selection,
-        set_clipboard_string
-)
+from kitty.clipboard import set_clipboard_string
 
 RE_PATH = (
     r'(?=[ \t\n]|"|\(|\[|<|\')?'

@@ -9,5 +9,5 @@ if [ -n "$(pids_on_display polybar)" ]; then
     i3-msg -q "gaps top 7" 2>/dev/null || true
 else
     "$HOME/.config/bin/polybar-launch.sh" main
-    i3-msg -q "gaps top 39" 2>/dev/null || true
+    i3-msg -q "gaps top 42" 2>/dev/null || true # как gaps top в i3/config при старте
 fi

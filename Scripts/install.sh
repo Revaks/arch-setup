@@ -174,6 +174,8 @@ select_groups() {
         else
             read -rp "Дополнительно (через запятую: dev, ai, devops-aur, xrdp; пусто — ничего): " chosen
         fi
+        # $chosen — имена групп через перевод строки: word split намеренный
+        # shellcheck disable=SC2086
         WITH=$(printf '%s\n' $chosen | paste -sd, -)
     fi
     for opt in ${WITH//,/ }; do
@@ -245,9 +247,12 @@ step_yay() {
     info "собираем yay (зависимости AUR-пакетов)"
     if [ "$DRY_RUN" -eq 1 ]; then
         info "git clone yay → makepkg -si (в $tmp)"
+    elif git clone --depth=1 https://aur.archlinux.org/yay.git "$tmp/yay" >/dev/null 2>&1 &&
+        (cd "$tmp/yay" && makepkg -si --noconfirm); then
+        :
     else
-        git clone --depth=1 https://aur.archlinux.org/yay.git "$tmp/yay" >/dev/null 2>&1
-        (cd "$tmp/yay" && makepkg -si --noconfirm)
+        rm -rf "$tmp"
+        die "не удалось собрать yay из AUR"
     fi
     rm -rf "$tmp"
     ok "yay установлен"
@@ -550,11 +555,22 @@ install_wallpapers() {
     [ "$DRY_RUN" -eq 1 ] && return
     names=$(curl -fsSL --connect-timeout 10 --max-time 30 "$WALLPAPER_API" | jq -r '.page[].name' | shuf -n 5) || true
     while IFS= read -r name; do
-        [ -n "$name" ] || continue
+        # имя из внешнего API: только имя файла, без путей и «..»
+        case "$name" in
+            '' | */* | *..*) continue ;;
+        esac
         dest="$WALLPAPER_DIR/$name"
-        curl --fail -fsSL --connect-timeout 10 --max-time 60 -o "$dest" "$WALLPAPER_RAW/$name" && n=$((n + 1)) || rm -f "$dest"
+        if curl --fail -fsSL --connect-timeout 10 --max-time 60 -o "$dest" "$WALLPAPER_RAW/$name"; then
+            n=$((n + 1))
+        else
+            rm -f "$dest"
+        fi
     done <<<"$names"
-    [ "$n" -gt 0 ] && ok "обоев скачано: $n" || warn "обои не скачались — положите свои в $WALLPAPER_DIR"
+    if [ "$n" -gt 0 ]; then
+        ok "обоев скачано: $n"
+    else
+        warn "обои не скачались — положите свои в $WALLPAPER_DIR"
+    fi
 }
 
 step_theme() {

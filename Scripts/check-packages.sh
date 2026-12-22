@@ -34,5 +34,9 @@ for f in "$dir"/*.txt; do
     printf '  %-22s %3d пакет(ов)\n' "$base" "$(names "$f" | wc -l)"
 done
 
-if [ "$missing" -eq 0 ]; then echo "OK: все имена пакетов существуют"; else echo "НЕ НАЙДЕНО: $missing"; fi
-exit "$missing"
+if [ "$missing" -eq 0 ]; then
+    echo "OK: все имена пакетов существуют"
+    exit 0
+fi
+echo "НЕ НАЙДЕНО: $missing"
+exit 1 # не exit "$missing": при >255 код оборачивается в 0

@@ -143,6 +143,12 @@ def overlaps(a0, a1, b0, b1):
     return min(a1, b1) - max(a0, b0)
 
 
+def is_floating(win):
+    # Значения i3: auto_on / user_on — плавающее, auto_off / user_off — тайловое.
+    # «!= auto_off» ошибочно считал бы user_off (явный тайлинг) плавающим.
+    return win.get("floating") in ("auto_on", "user_on")
+
+
 class Drag:
     def __init__(self, win, edges, px, py):
         # con_id — идентификатор контейнера i3, а не X-окно: критерии i3 понимают
@@ -150,7 +156,7 @@ class Drag:
         self.id = win["id"]
         self.win = win["window"]
         self.rect = win["rect"]
-        self.floating = win.get("floating") != "auto_off"
+        self.floating = is_floating(win)
         self.edges = edges          # множество из left/right/top/bottom
         self.w0, self.h0 = self.rect["width"], self.rect["height"]
         self.rx0, self.ry0 = self.rect["x"], self.rect["y"]
@@ -163,7 +169,7 @@ class Drag:
     def _find_neighbors(self):
         r = self.rect
         for win in visible_windows():
-            if win["window"] == self.win or win.get("floating") != "auto_off":
+            if win["window"] == self.win or is_floating(win):
                 continue
             q = win["rect"]
             # сосед слева: его правый край у нашего левого (с учётом внутреннего отступа)

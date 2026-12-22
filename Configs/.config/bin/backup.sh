@@ -31,11 +31,17 @@ backup)
         [[ $p == /* ]] || p="$HOME/$p"
         paths+=("$p")
     done
+    [ ${#paths[@]} -gt 0 ] || { echo "BACKUP_PATHS пуст в $env_file" >&2; exit 1; }
     restic --quiet backup --exclude-caches "${paths[@]}"
-    # shellcheck disable=SC2086
-    restic --quiet forget --prune $BACKUP_KEEP
+    # forget без --keep-* удалил бы все снапшоты: пустой BACKUP_KEEP пропускаем
+    if [ -n "${BACKUP_KEEP:-}" ]; then
+        # shellcheck disable=SC2086
+        restic --quiet forget --prune $BACKUP_KEEP
+    fi
     restic --quiet check
     ;;
-shell) exec restic "$@" ;;
+# restic() — функция, а не внешняя команда: exec её не запустит, поэтому
+# передаём --repo/--password-file явно и только аргументы после «shell»
+shell) exec restic --repo "$BACKUP_REPOSITORY" --password-file "$BACKUP_PASSWORD_FILE" "${@:2}" ;;
 *) echo "Использование: $0 [init|backup|shell]" >&2 && exit 1 ;;
 esac

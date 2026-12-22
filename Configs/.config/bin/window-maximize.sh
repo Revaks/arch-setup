@@ -6,7 +6,7 @@
 
 tree="$(i3-msg -t get_tree)"
 focused="$(jq -r '[.. | objects | select(.focused? == true) | .id] | first // empty' <<<"$tree")"
-[[ -n "$focused" ]] && exit 1
+[[ -z "$focused" ]] && exit 1
 
 if jq -e --argjson id "$focused" '.. | objects | select(.id? == $id) | (.marks // []) | index("zcmax")' <<<"$tree" >/dev/null; then
     i3-msg -q "[con_id=$focused] unmark zcmax, floating disable"
