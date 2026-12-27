@@ -13,6 +13,21 @@ set -euo pipefail
 REPO_URL="${REPO_URL:-https://github.com/Revaks/arch-setup.git}"
 DIR="${ARCH_SETUP_DIR:-$HOME/arch-setup}"
 
+for arg in "$@"; do
+    case "$arg" in
+        --dry-run|-n|--help|-h)
+            if [ -x "$DIR/Scripts/install.sh" ]; then
+                exec "$DIR/Scripts/install.sh" "$@"
+            fi
+            printf 'Исходники отсутствуют. План загрузки: %s → %s\n' "$REPO_URL" "$DIR"
+            printf 'После загрузки: Scripts/install.sh %s\n' "$*"
+            exit 0
+            ;;
+    esac
+done
+
+# curl | bash leaves stdin attached to the script. Reopen the terminal when
+# available so the installer can display its questions.
 [ "$(id -u)" -ne 0 ] || { echo "Запускайте от обычного пользователя с sudo, не от root." >&2; exit 1; }
 command -v pacman >/dev/null || { echo "Это установщик для Arch Linux: pacman не найден." >&2; exit 1; }
 if ! command -v git >/dev/null; then
@@ -31,4 +46,7 @@ else
     git clone --depth=1 "$REPO_URL" "$DIR"
 fi
 
+if [ ! -t 0 ] && ( : </dev/tty ) 2>/dev/null; then
+    exec "$DIR/Scripts/install.sh" "$@" </dev/tty
+fi
 exec "$DIR/Scripts/install.sh" "$@"
