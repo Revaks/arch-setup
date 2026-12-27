@@ -163,9 +163,9 @@ curl -fsSL https://raw.githubusercontent.com/Revaks/arch-setup/main/install.sh \
 | `--profile desktop\|server\|server-core` | рабочая станция, полный сервер или сервер без графических пакетов |
 | `--yes` | без вопросов (профиль `desktop`, если не указан) |
 | `--dry-run` | показать команды, ничего не меняя |
-| `--only шаги` | выполнить только эти шаги: `deps,pacman,yay,packages,system,configs,services,shell,theme` |
+| `--only шаги` | выполнить только эти шаги: `deps,pacman,yay,packages,system,configs,services,shell,theme,boot-splash` |
 | `--skip шаги` | пропустить шаги |
-| `--with devops,dev,ai,devops-aur,remote-x11,xrdp` | выбрать дополнительные группы |
+| `--with devops,dev,ai,devops-aur,remote-x11,xrdp,boot-splash` | выбрать дополнительные группы |
 | `--enable-ssh` | включить SSH на desktop (на сервере включён по назначению профиля) |
 | `--enable-docker` | включить Docker и дать пользователю доступ к его сокету; требует devops |
 | `--enable-rdp` | включить xrdp вместе с профилем server или группой xrdp |
@@ -182,6 +182,22 @@ curl -fsSL https://raw.githubusercontent.com/Revaks/arch-setup/main/install.sh \
 
 После установки desktop в GDM появится сессия **«i3 — arch-setup (X11)»** рядом с **Hyprland**.
 
+### Заставка загрузки
+
+На Arch Linux с GRUB и mkinitcpio можно включить заставку Plymouth с официальным
+логотипом Arch Linux на графитовом фоне.
+
+```bash
+Scripts/boot-splash.sh --dry-run    # посмотреть план
+Scripts/boot-splash.sh --enable     # установка и проверка
+Scripts/boot-splash.sh --disable    # вернуть прежнюю тему и убрать параметры
+```
+
+При полной установке выберите `--with boot-splash`. Изменения вносятся через
+дополнительные конфиги GRUB и mkinitcpio; перед пересборкой сохраняются текущие
+образы и загрузочное меню. Если пересборка или проверка завершится ошибкой,
+установщик восстановит файлы. Подробности и откат — [заставка загрузки](docs/boot-splash.md).
+
 ### Что ставится
 
 | Группа | Профиль | Содержимое |
@@ -191,6 +207,7 @@ curl -fsSL https://raw.githubusercontent.com/Revaks/arch-setup/main/install.sh \
 | `desktop-common` | обе графические сессии | Kitty, Matugen, Rofi, GTK, шрифты, настройки устройств |
 | `x11` | desktop, server, remote-x11 | i3, picom, polybar, dunst, rofi, feh, maim/slop, clipmenu, i3lock, xsettingsd |
 | `apps` | desktop | Firefox, KeePassXC, LibreOffice, Calibre, tesseract, Remmina, Steam |
+| `boot-splash` | по желанию | Plymouth |
 | `devops` | server, дополнение | Docker, Podman, kubectl/helm/k9s, Terraform/OpenTofu, Ansible, sops, trivy, сеть |
 | `dev` | по желанию | Go, Rust, Qt Creator, виртуализация, сборка ISO |
 | `ai` | по желанию | llama.cpp, whisper.cpp |

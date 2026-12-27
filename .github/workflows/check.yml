@@ -44,4 +44,6 @@ jobs:
 
 
       - name: Installer and desktop regression tests
-        run: python3 Scripts/tests/test_regressions.py -v
+        run: |
+          python3 Scripts/tests/test_regressions.py -v
+          python3 Scripts/tests/test_boot_splash.py -v
