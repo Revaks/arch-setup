@@ -27,7 +27,7 @@ esac
 
 preflight() {
     command -v pacman >/dev/null || die "требуется Arch Linux"
-    for cmd in mkinitcpio lsinitcpio grub-mkconfig grub-script-check findmnt; do
+    for cmd in mkinitcpio lsinitcpio grub-mkconfig grub-script-check findmnt python3; do
         command -v "$cmd" >/dev/null || die "не найдена команда $cmd"
     done
     [ -s "$GRUB_CONFIG" ] || die "не найден существующий $GRUB_CONFIG"
@@ -107,7 +107,8 @@ if [ "$ACTION" = --dry-run ]; then
     say "создать $HOOK_PATH и $GRUB_DROPIN,"
     say "сохранить прежние файлы и пересобрать текущие образы:"
     printf '  %s\n' "${images[@]}"
-    say "Новый GRUB будет проверен перед заменой $GRUB_CONFIG."
+    say "В действующем меню GRUB обновятся только параметры quiet/splash для локального Linux."
+    say "Конфигурация будет проверена перед заменой $GRUB_CONFIG."
     exit 0
 fi
 
@@ -240,15 +241,11 @@ done
 staged_grub="$(mktemp /boot/grub/.arch-setup-grub-XXXXXX)"
 grub-mkconfig -o "$staged_grub"
 grub-script-check "$staged_grub"
-if [ "$ACTION" = --enable ]; then
-    grep -Eq '^[[:space:]]*linux(efi)?[[:space:]].*[[:space:]]splash([[:space:]]|$)' "$staged_grub" ||
-        die "параметр splash отсутствует в новом GRUB"
-fi
-# Do not replace the menu if the current system would lose a boot option.
-menu_titles() { sed -nE "s/^[[:space:]]*menuentry[[:space:]]+('[^']*').*/\1/p" "$1" | sort; }
-if ! diff -q <(menu_titles "$GRUB_CONFIG") <(menu_titles "$staged_grub") >/dev/null; then
-    die "при генерации изменился состав загрузочных пунктов GRUB"
-fi
+# BootNext/OS-prober entries depend on the machine's current firmware and
+# detected partitions. Keep the existing menu and transfer only quiet/splash
+# flags determined by the fresh generator for its local 10_linux entries.
+python3 "$(dirname "$SELF")/grub-splash.py" "$GRUB_CONFIG" "$staged_grub" "$ACTION"
+grub-script-check "$staged_grub"
 chmod --reference="$GRUB_CONFIG" "$staged_grub"
 mv -f -- "$staged_grub" "$GRUB_CONFIG"
 staged_grub=""

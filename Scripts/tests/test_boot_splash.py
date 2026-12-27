@@ -31,6 +31,7 @@ class BootSplashTest(unittest.TestCase):
         # df uses the boot directory without a trailing slash.
         script = script.replace("df -PB1 /boot", f"df -PB1 {self.fake}/boot")
         script = script.replace("if (( EUID != 0 )); then", "if false; then")
+        shutil.copy2(ROOT / "Scripts/grub-splash.py", self.repo / "Scripts/grub-splash.py")
         self.script = self.repo / "Scripts/boot-splash.sh"
         self.script.write_text(script)
         self.script.chmod(0o700)
@@ -42,7 +43,18 @@ class BootSplashTest(unittest.TestCase):
             return file
 
         self.image = put("boot/initramfs-linux.img", "old initramfs")
-        self.grub = put("boot/grub/grub.cfg", "menuentry 'Arch Linux' {\n linux /vmlinuz-linux quiet\n}\n")
+        self.original_menu = (
+            "### BEGIN /etc/grub.d/10_linux ###\n"
+            "menuentry 'Arch Linux' {\n linux /vmlinuz-linux root=UUID=test quiet\n}\n"
+            "### END /etc/grub.d/10_linux ###\n"
+            "### BEGIN /etc/grub.d/30_os-prober ###\n"
+            "menuentry 'Windows Boot Manager' {\n chainloader /EFI/Microsoft/Boot/bootmgfw.efi\n}\n"
+            "### END /etc/grub.d/30_os-prober ###\n"
+            "### BEGIN /etc/grub.d/31_efi_bootnext ###\n"
+            "menuentry 'GRUB (EFI BootNext)' {\n reboot\n}\n"
+            "### END /etc/grub.d/31_efi_bootnext ###\n"
+        )
+        self.grub = put("boot/grub/grub.cfg", self.original_menu)
         self.original_grub = self.grub.read_bytes()
         self.plymouth_conf = put("etc/plymouth/plymouthd.conf", "[Daemon]\nTheme=bgrt\n")
         put("etc/mkinitcpio.conf", "HOOKS=(base systemd autodetect kms keyboard block filesystems fsck)\n")
@@ -72,7 +84,8 @@ printf '%s\n' usr/share/plymouth/themes/arch-setup/watermark.png usr/lib/plymout
 args="quiet"
 [ ! -f "$FAKE_ROOT/etc/default/grub.d/99-arch-setup-plymouth.cfg" ] || args="$args splash"
 if [ "${FAIL_MENU:-0}" = 1 ]; then title="Different"; else title="Arch Linux"; fi
-printf "menuentry '%s' {\\n linux /vmlinuz-linux %s\\n}\\n" "$title" "$args" >"$2"
+printf "### BEGIN /etc/grub.d/10_linux ###\\nmenuentry '%s' {\\n linux /vmlinuz-linux root=UUID=test %s\\n}\\n### END /etc/grub.d/10_linux ###\\n" "$title" "$args" >"$2"
+printf "### BEGIN /etc/grub.d/30_os-prober ###\\nmenuentry 'Windows Boot Manager' {\\n chainloader /EFI/Microsoft/Boot/bootmgfw.efi\\n}\\n### END /etc/grub.d/30_os-prober ###\\n### BEGIN /etc/grub.d/31_efi_bootnext ###\\n### END /etc/grub.d/31_efi_bootnext ###\\n" >>"$2"
 ''')
         self.stub("grub-script-check", "exit 0")
         self.stub("plymouth-set-default-theme", '''
@@ -106,14 +119,14 @@ esac
         result = self.invoke("--enable")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("Theme=arch-setup", self.plymouth_conf.read_text())
-        self.assertIn("quiet splash", self.grub.read_text())
+        self.assertEqual(self.grub.read_text(), self.original_menu.replace("quiet\n", "quiet splash\n"))
         self.assertEqual((self.fake / "usr/share/plymouth/themes/arch-setup/watermark.png").read_text(), "official logo")
         result = self.invoke("--enable")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         result = self.invoke("--disable")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("Theme=bgrt", self.plymouth_conf.read_text())
-        self.assertNotIn("splash", self.grub.read_text())
+        self.assertEqual(self.grub.read_bytes(), self.original_grub)
 
     def test_rollback_failed_initramfs(self):
         result = self.invoke("--enable", FAIL_BUILD="1")
@@ -124,6 +137,30 @@ esac
         result = self.invoke("--enable", FAIL_MENU="1")
         self.assertNotEqual(result.returncode, 0, result.stdout)
         self.assert_original()
+
+    def test_preserve_other_linux_and_quoted_arguments(self):
+        old = (
+            "### BEGIN /etc/grub.d/10_linux ###\n"
+            "menuentry 'Arch Linux' {\n"
+            ' linux /vmlinuz-linux root=UUID=test option="quiet splash" quiet # retain comment\n'
+            "}\n"
+            "menuentry 'Recovery' {\n linux /vmlinuz-linux root=UUID=test single\n}\n"
+            "### END /etc/grub.d/10_linux ###\n"
+            "### BEGIN /etc/grub.d/30_os-prober ###\n"
+            "menuentry 'Other Linux' {\n linux /other-kernel splash\n}\n"
+            "### END /etc/grub.d/30_os-prober ###\n"
+        )
+        expected = old.replace("quiet # retain comment", "quiet splash # retain comment")
+        source, candidate = self.root / "current.cfg", self.root / "candidate.cfg"
+        source.write_text(old)
+        candidate.write_text(expected)
+        helper = ROOT / "Scripts/grub-splash.py"
+        subprocess.run(["python3", helper, source, candidate, "--enable"], check=True)
+        self.assertEqual(candidate.read_text(), expected)
+        source.write_text(expected)
+        candidate.write_text(old)
+        subprocess.run(["python3", helper, source, candidate, "--disable"], check=True)
+        self.assertEqual(candidate.read_text(), old)
 
     def test_hooks_and_kernel_options(self):
         hook = ROOT / "Configs/boot-splash/mkinitcpio.conf"
