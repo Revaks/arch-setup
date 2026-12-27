@@ -25,7 +25,7 @@ if [ -n "$(vnc_pids)" ]; then
 fi
 
 mkdir -p "$HOME/.vnc" "$HOME/.cache"
-nohup x11vnc -display "$DISPLAY" -auth guess -usepw -shared -forever -noxdamage -quiet \
+nohup x11vnc -display "$DISPLAY" -auth guess -localhost -usepw -shared -forever -noxdamage -quiet \
     >"$HOME/.cache/x11vnc.log" 2>&1 &
 disown
 sleep 1

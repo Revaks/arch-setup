@@ -5,7 +5,7 @@
 #
 set -uo pipefail
 
-iface="${NET_IFACE:-$(ip route show default 2>/dev/null | awk '{for (i = 1; i < NF; i++) if ($i == "dev") {print $(i + 1); exit}}')}"
+iface="$(ip route show default 2>/dev/null | awk '{for (i = 1; i < NF; i++) if ($i == "dev") {print $(i + 1); exit}}')"
 if [ -z "$iface" ] || [ ! -d "/sys/class/net/$iface" ]; then
     echo "󰖪"
     exit 0
@@ -18,7 +18,10 @@ fi
 rx=$(cat "/sys/class/net/$iface/statistics/rx_bytes" 2>/dev/null || echo 0)
 tx=$(cat "/sys/class/net/$iface/statistics/tx_bytes" 2>/dev/null || echo 0)
 now=$(date +%s%N)
-cache="${XDG_RUNTIME_DIR:-/tmp}/arch-setup-net-$iface"
+source "$(dirname "${BASH_SOURCE[0]}")/session-lib.sh"
+cache="$(session_state_dir)/net-$iface"
+exec 9>"$cache.lock"
+flock 9
 
 speed=0
 if [ -r "$cache" ]; then

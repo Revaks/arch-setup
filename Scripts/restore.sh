@@ -11,41 +11,17 @@ BACKUP_ROOT="${BACKUP_DIR:-$HOME/.config-backups}"
 RED=$'\033[1;31m'; GREEN=$'\033[1;32m'; CYAN=$'\033[1;36m'; YELLOW=$'\033[1;33m'; RESET=$'\033[0m'
 
 restore_backup() {
-    local src="$1" entry name f
+    local src="$1"
 
     [ -d "$src" ] || { echo "${RED}Нет каталога $src${RESET}" >&2; exit 1; }
 
     echo
     echo "${CYAN}Восстановить из:${RESET} $src"
-    echo "Текущие конфиги в ~/.config будут заменены. ${YELLOW}Продолжить? [y/N]${RESET} "
+    echo "Восстановить управляемые файлы? Конфликты будут сохранены. ${YELLOW}Продолжить? [y/N]${RESET} "
     read -r answer
     [[ ${answer:-} =~ ^[YyДд]$ ]] || { echo "Отменено."; exit 0; }
 
-    if [ -d "$src/.config" ]; then
-        for entry in "$src"/.config/* "$src"/.config/.[!.]*; do
-            [ -e "$entry" ] || continue
-            name=$(basename "$entry")
-            if [[ $name == systemd ]]; then
-                # этот каталог установщик не заменяет, а дополняет: возвращаем только файлы из копии
-                cp -a "$entry"/. "$HOME/.config/systemd/"
-            else
-                rm -rf -- "$HOME/.config/${name:?}"
-                cp -a "$entry" "$HOME/.config/"
-            fi
-            echo "  ~/.config/$name"
-        done
-    fi
-    for f in .zshrc .p10k.zsh .nanorc .Xresources .Xresources.d; do
-        if [ -e "$src/$f" ]; then
-            rm -rf -- "$HOME/${f:?}"
-            cp -a "$src/$f" "$HOME/"
-            echo "  ~/$f"
-        fi
-    done
-    if [ -e "$src/.local/share/nwg-look/gsettings" ]; then
-        mkdir -p "$HOME/.local/share/nwg-look"
-        cp -a "$src/.local/share/nwg-look/gsettings" "$HOME/.local/share/nwg-look/"
-    fi
+    python3 "$(dirname "${BASH_SOURCE[0]}")/manage-configs.py" restore --backup "$src"
     echo "${GREEN}Готово. Перелогиньтесь, чтобы приложения прочитали старые конфиги.${RESET}"
 }
 

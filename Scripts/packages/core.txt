@@ -50,3 +50,5 @@ ripgrep
 btop
 fastfetch
 trash-cli
+
+python

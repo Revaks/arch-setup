@@ -1,19 +1,16 @@
 #!/bin/bash
-
 set -euo pipefail
-
 source "$(dirname "${BASH_SOURCE[0]}")/wallpaper-lib.sh"
-
-wallpaper_show || true
-
-image_path="$(wallpaper_current)"
-if [[ -z "$image_path" ]]; then
-    echo "No wallpaper set yet. Choose one with: $HOME/.config/bin/change-wall.sh ~/Pictures/Wallpapers"
-    exit 0
+image="$(wallpaper_current)"
+if [[ -z "$image" || ! -r "$image" ]]; then
+    image="${1:-$HOME/Pictures/Wallpapers/arch-setup-dark.png}"
 fi
-
-echo "Current wallpaper: $image_path"
-
-wallpaper_palette
-
-echo "Color palette generated for: $image_path"
+[[ -r "$image" ]] || exit 0
+# awww-daemon can still be starting at login.
+if [[ "${XDG_SESSION_TYPE:-}" == wayland ]]; then
+    for _ in {1..20}; do
+        awww query >/dev/null 2>&1 && break
+        sleep 0.2
+    done
+fi
+wallpaper_set "$image"

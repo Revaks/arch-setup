@@ -4,8 +4,8 @@
 * {
   border: none;
   font-family: "JetBrainsMono Nerd Font";
-  font-weight: 700;
-  font-size: 14px;
+  font-weight: 500;
+  font-size: 13px;
   color: @foreground;
 }
 
@@ -17,7 +17,7 @@ window#waybar > box {
   margin: 7px 6px 0 6px;
   padding: 1px 0;
   background-color: @background;
-  border-radius: 15px;
+  border-radius: 12px;
   border: 2px solid @selected;
   opacity: 0.97;
 }
@@ -80,22 +80,24 @@ tooltip {
   margin: 2px 0px;
   padding: 0 2px;
   margin-left: 0;
-  animation: ws_normal 20s ease-in-out 1;
+
 }
 
 /* Active Workspace Button */
 #workspaces button.active {
   background: @active;
+  color: @active_text;
+  font-weight: 700;
   margin: 2px 2px;
   padding: 0 5px;
-  animation: ws_active 20s ease-in-out 1;
+
   transition: all 0.4s cubic-bezier(0.55, -0.68, 0.48, 1.682);
 }
 
 /* Hover Effect for Workspace Buttons */
 #workspaces button:hover {
   background: @selected;
-  animation: ws_hover 20s ease-in-out 1;
+
   transition: all 0.3s cubic-bezier(0.55, -0.68, 0.48, 1.682);
 }
 
@@ -111,7 +113,7 @@ tooltip {
 
 /* Bluetooth */
 #bluetooth {
-  font-size: 14px;
+  font-size: 13px;
   padding-left: 4px;
   padding-right: 4px;
   border-radius: 4px;
@@ -147,7 +149,8 @@ tooltip {
 
 /* Privacy */
 #privacy {
-  background-color: #005000;
+  background-color: @selected;
+  color: @warning;
   border-radius: 6px;
   padding: 0 6px;
 }
@@ -159,11 +162,11 @@ tooltip {
 
 /* Battery */
 #battery.warning {
-  color: #f9da95;
+  color: @warning;
 }
 
 #battery.critical {
-  color: #f7668f;
+  color: @critical;
 }
 
 /* Power Button */
@@ -179,3 +182,12 @@ tooltip {
   transition: all 0.3s cubic-bezier(0.55, -0.68, 0.48, 1.682);
   border-radius: 12px;
 }
+
+#custom-launcher, #custom-settings, #custom-connection, #custom-record {
+  padding: 0 6px;
+  margin: 0 2px;
+}
+#custom-launcher { color: #1793d1; font-size: 16px; }
+#custom-record { color: @critical; font-weight: bold; }
+#privacy image { color: @warning; }
+#workspaces button.active:hover { background: @active; color: @active_text; }

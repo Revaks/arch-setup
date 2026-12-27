@@ -11,19 +11,19 @@ EOF
     exit 1
 }
 
-# Get the current brightness percentage and device name
-# brightnessctl -m: Device,Description,Class,Actual,Percent,Max — один вызов на все поля
+# brightnessctl machine output: device,class,current,percent,max.
 get_brightness() {
-    local line
-    line=$(brightnessctl -m 2>/dev/null | head -n 1)
-    [ -n "$line" ] || print_error
-    brightness=$(printf '%s' "$line" | grep -o '[0-9]\+%' | head -c-2)
-    device=$(printf '%s' "$line" | awk -F',' '{print $1}' | sed 's/_/ /g; s/\<./\U&/g') # Get device name
-    current_brightness=$(printf '%s' "$line" | awk -F',' '{print $3}')                  # Get current brightness
-    max_brightness=$(printf '%s' "$line" | awk -F',' '{print $5}')                      # Get max brightness
-    [[ $brightness =~ ^[0-9]+$ ]] || print_error
+    local line percent class
+    line="$(brightnessctl -c backlight -m 2>/dev/null)" || return 1
+    IFS=, read -r device class current_brightness percent max_brightness <<< "$line"
+    brightness="${percent%%%}"
+    [[ $class == backlight && $brightness =~ ^[0-9]+$ && $max_brightness =~ ^[0-9]+$ ]]
 }
-get_brightness
+if ! get_brightness; then
+    if [ "$#" -gt 0 ]; then exit 1; fi
+    echo '{"text":"","tooltip":""}'
+    exit 0
+fi
 
 # Handle options
 while getopts o: opt; do
@@ -32,18 +32,18 @@ while getopts o: opt; do
         case $OPTARG in
         i) # Increase brightness
             if [[ $brightness -lt 10 ]]; then
-                brightnessctl set +1%
+                brightnessctl -c backlight set +1%
             else
-                brightnessctl set +5%
+                brightnessctl -c backlight set +5%
             fi
             ;;
         d) # Decrease brightness
             if [[ $brightness -le 1 ]]; then
-                brightnessctl set 1%
+                brightnessctl -c backlight set 1%
             elif [[ $brightness -le 10 ]]; then
-                brightnessctl set 1%-
+                brightnessctl -c backlight set 1%-
             else
-                brightnessctl set 5%-
+                brightnessctl -c backlight set 5%-
             fi
             ;;
         *)
@@ -87,4 +87,4 @@ module="${icon} ${brightness}%"
 tooltip="Device Name: ${device}"
 tooltip+="\nBrightness:  ${current_brightness} / ${max_brightness}"
 
-echo "{\"text\": \"${module}\", \"tooltip\": \"${tooltip}\"}"
+jq -nc --arg text "$module" --arg tooltip "$tooltip" '{text:$text,tooltip:$tooltip}'

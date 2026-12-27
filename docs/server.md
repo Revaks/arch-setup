@@ -6,10 +6,14 @@
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/Revaks/arch-setup/main/install.sh \
-  | bash -s -- --profile server --yes
+  | bash -s -- --profile server --yes --enable-rdp --enable-headless
 ```
 
-Установщик включает `sshd`, `fail2ban`, `xrdp` (если выбран), `chrony`, `smartd`
+Без графической части можно выбрать `--profile server-core`. Дополнение
+`--with remote-x11` устанавливает i3 и RDP-пакеты. Флаги `--enable-rdp` и
+`--enable-headless` включают соответствующие службы.
+
+Установщик включает `sshd`, `fail2ban`, `xrdp` (с `--enable-rdp`), `chrony`, `smartd`
 (по желанию), `fstrim.timer`, `paccache.timer`, `reflector.timer` и таймер проверки
 обновлений. Firewall включается отдельным вопросом — SSH-порт разрешается до старта
 ufw, чтобы не потерять доступ.
@@ -103,7 +107,7 @@ DISPLAY=:98 ~/.config/bin/x11vnc-start.sh     # безголовый экран
 ~/.config/bin/x11vnc-start.sh --stop          # остановить
 ```
 
-При первом запуске создаётся пароль `~/.vnc/passwd`. Подключение — Remmina (VNC) или
+VNC слушает только loopback. При первом запуске создаётся пароль `~/.vnc/passwd`. Подключение — Remmina (VNC) или
 любой VNC-клиент. Наружу 5900 не открывайте; используйте SSH-туннель:
 
 ```bash

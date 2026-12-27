@@ -1,6 +1,7 @@
 #!/bin/bash
 
-PID_FILE="$HOME/.cache/idle_inhibit.pid"
+source "$(dirname "${BASH_SOURCE[0]}")/session-lib.sh"
+PID_FILE="$(session_state_dir)/idle-inhibit.pid"
 
 toggle() {
     if [[ -f "$PID_FILE" ]] && kill -0 "$(cat "$PID_FILE")" 2>/dev/null; then
@@ -22,6 +23,7 @@ status_json() {
 
 case "$1" in
 --toggle) toggle ;;
---icon) echo "󰣇" ;; # Значок для polybar (custom/script печатает текст, а не JSON)
+--icon) if [[ -f "$PID_FILE" ]] && kill -0 "$(cat "$PID_FILE")" 2>/dev/null; then echo "󰅶"; fi ;;
+--label) if [[ -f "$PID_FILE" ]] && kill -0 "$(cat "$PID_FILE")" 2>/dev/null; then echo "󰅶 Вкл."; else echo "󰒲 Выкл."; fi ;;
 *) status_json ;;
 esac

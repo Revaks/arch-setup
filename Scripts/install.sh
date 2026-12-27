@@ -11,7 +11,10 @@
 #   Scripts/install.sh --with dev,ai                необязательные группы пакетов
 #   Scripts/install.sh --skip-group devops          не ставить эту группу
 #
-# Шаги: deps pacman yay packages system services configs shell theme finish
+#   --replace-configs    заменить конфликтующие файлы после создания копии
+#   --enable-ssh, --enable-docker, --enable-rdp, --enable-headless    явное включение возможностей
+#   --extra-wallpapers    загрузить дополнительную коллекцию
+# Шаги: deps pacman yay packages system configs services shell theme finish
 #
 set -euo pipefail
 
@@ -31,16 +34,10 @@ WALLPAPER_RAW="https://share.rzx.ovh/raw"
 CURSOR_URL="https://github.com/ful1e5/Bibata_Cursor/releases/download/v2.0.7/Bibata-Modern-Classic.tar.xz"
 
 PROFILE="" ASSUME_YES=0 DRY_RUN=0 ONLY="" SKIP="" WITH="" SKIP_GROUP=""
-STEPS=(deps pacman yay packages system services configs shell theme finish)
+STEPS=(deps pacman yay packages system configs services shell theme finish)
 GROUPS_REPO=() GROUPS_AUR=() HW_GROUPS=()
-LAST_BACKUP=""
-# Каталоги внутри ~/.config, которые пользователь дополняет своими файлами (например,
-# собственными unit-файлами systemd). Они не заменяются целиком: файлы проекта
-# добавляются поверх, а затираемые файлы пользователя сохраняются в копию.
-OVERLAY_DIRS="systemd"
-
-is_overlay() { in_list "$OVERLAY_DIRS" "$(basename "$1")"; }
-
+REPLACE_CONFIGS=0
+ENABLE_SSH=0 ENABLE_DOCKER=0 ENABLE_HEADLESS=0 ENABLE_RDP=0 EXTRA_WALLPAPERS=0
 # ───────────────────────── вывод ─────────────────────────
 section() { printf '\n\033[1;35m━━━━ %s ━━━\033[0m\n' "$*"; }
 info() { printf '  \033[1;36m•\033[0m %s\n' "$*"; }
@@ -69,7 +66,7 @@ run() { # выполнить команду; в --dry-run — только по�
 }
 
 usage() {
-    sed -n '3,16p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+    sed -n '3,18p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
 }
 
 # ───────────────────────── аргументы ─────────────────────────
@@ -82,6 +79,12 @@ while [ $# -gt 0 ]; do
         --skip) SKIP="$2"; shift 2 ;;
         --yes | -y) ASSUME_YES=1; shift ;;
         --dry-run | -n) DRY_RUN=1; shift ;;
+        --replace-configs) REPLACE_CONFIGS=1; shift ;;
+        --enable-ssh) ENABLE_SSH=1; shift ;;
+        --enable-docker) ENABLE_DOCKER=1; shift ;;
+        --enable-rdp) ENABLE_RDP=1; shift ;;
+        --enable-headless) ENABLE_HEADLESS=1; shift ;;
+        --extra-wallpapers) EXTRA_WALLPAPERS=1; shift ;;
         --help | -h) usage; exit 0 ;;
         *) die "неизвестный аргумент «$1». --help — справка" ;;
     esac
@@ -105,46 +108,54 @@ list_pkgs() { sed -E 's/[[:space:]]+#.*$//' "$PKG_DIR/$1.txt" | grep -v '^[[:spa
 # ───────────────────────── профиль и группы пакетов ─────────────────────────
 select_profile() {
     if [ -z "$PROFILE" ]; then
-        if [ "$ASSUME_YES" -eq 1 ] || [ ! -t 0 ]; then
+        if [ "$ASSUME_YES" -eq 1 ]; then
             PROFILE=desktop
             return
         fi
+        [ -t 0 ] || die "без терминала укажите --profile или --yes"
         if command -v gum >/dev/null; then
             PROFILE=$(gum choose --header "Для чего эта машина?" \
                 "desktop — рабочая станция: Hyprland (Wayland) + i3 (X11), приложения" \
-                "server — домашний сервер: i3 (X11), SSH, RDP, обслуживание" | awk '{print $1}')
+                "server — домашний сервер: i3 (X11), SSH, RDP, обслуживание" \
+                "server-core — сервер без рабочего стола" | awk '{print $1}')
             [ -n "$PROFILE" ] || die "профиль не выбран"
         else
-            read -rp "Для чего эта машина? desktop (рабочая станция) или server (домашний сервер) [desktop]: " PROFILE
+            read -rp "Для чего эта машина? desktop, server или server-core [desktop]: " PROFILE
             PROFILE=${PROFILE:-desktop}
         fi
     fi
     case "$PROFILE" in
         desktop | workstation) PROFILE=desktop ;;
-        server) ;;
-        *) die "неизвестный профиль «$PROFILE»: desktop или server" ;;
+        server | server-core) ;;
+        *) die "неизвестный профиль «$PROFILE»: desktop, server или server-core" ;;
     esac
 }
 
-add_group() { # имя без суффикса: добавляет <имя>.txt и <имя>-aur.txt, если файлы есть
-    local g="$1"
-    if in_list "$SKIP_GROUP" "$g"; then return 0; fi
-    if [ -f "$PKG_DIR/$g.txt" ] && ! in_list "${GROUPS_REPO[*]:-}" "$g"; then GROUPS_REPO+=("$g"); fi
-    if [ -f "$PKG_DIR/$g-aur.txt" ] && ! in_list "${GROUPS_AUR[*]:-}" "$g-aur"; then GROUPS_AUR+=("$g-aur"); fi
+# Имена групп однозначно задают источник: *-aur.txt — AUR, остальные — pacman.
+add_group() {
+    local group="$1"
+    if [ -f "$PKG_DIR/$group.txt" ] && ! in_list "$SKIP_GROUP" "$group"; then
+        if [[ $group == *-aur ]]; then
+            in_list "${GROUPS_AUR[*]:-}" "$group" || GROUPS_AUR+=("$group")
+        else
+            in_list "${GROUPS_REPO[*]:-}" "$group" || GROUPS_REPO+=("$group")
+        fi
+    fi
     return 0
 }
 
-add_aur_group() { # только AUR-список <имя>.txt
-    local g="$1"
-    if in_list "$SKIP_GROUP" "$g"; then return 0; fi
-    if [ -f "$PKG_DIR/$g.txt" ] && ! in_list "${GROUPS_AUR[*]:-}" "$g"; then GROUPS_AUR+=("$g"); fi
+add_desktop_group() {
+    if ! in_list "$SKIP_GROUP" "$1"; then
+        add_group "$1"
+        add_group "$1-aur"
+    fi
     return 0
 }
 
 detect_hardware() {
     HW_GROUPS=()
-    if command -v lspci >/dev/null && lspci 2>/dev/null | grep -qi nvidia; then
-        if ask "Обнаружена видеокарта NVIDIA. Установить драйвер nvidia-open?"; then HW_GROUPS+=(hardware-nvidia); fi
+    if command -v lspci >/dev/null && grep -qi nvidia <<< "$(lspci 2>/dev/null)"; then
+        if ! in_list "$SKIP_GROUP" hardware-nvidia && ask "Обнаружена видеокарта NVIDIA. Установить драйвер nvidia-open?"; then HW_GROUPS+=(hardware-nvidia); fi
     fi
     if grep -qi asus /sys/class/dmi/id/sys_vendor 2>/dev/null; then HW_GROUPS+=(hardware-asus); fi
     case "$(awk '/^vendor_id/{print $3; exit}' /proc/cpuinfo 2>/dev/null)" in
@@ -155,24 +166,24 @@ detect_hardware() {
 
 select_groups() {
     local opt
-    if [ "$PROFILE" = desktop ]; then
-        add_group core; add_group devops
-        add_group desktop; add_group x11; add_group apps
-    else
-        add_group core; add_group devops
-        add_group server; add_group x11
-        in_list "$WITH" xrdp || WITH="${WITH:+$WITH,}xrdp"   # на сервере RDP включён по умолчанию
-    fi
+    add_group core
+    case "$PROFILE" in
+        desktop) add_desktop_group desktop; add_desktop_group x11; add_desktop_group apps ;;
+        server) add_group server; add_group remote-x11; add_desktop_group x11; add_group server-aur; add_group devops ;;
+        server-core) add_group server ;;
+    esac
     if [ -z "$WITH" ] && [ "$ASSUME_YES" -eq 0 ] && [ -t 0 ]; then
         local chosen
         if command -v gum >/dev/null; then
             chosen=$(gum choose --no-limit --header "Дополнительно (пробел — выбрать)" \
+                "devops — инструменты DevOps" \
+                "remote-x11 — удалённый рабочий стол i3" \
                 "dev — разработка ПО: Go, Rust, Qt, виртуализация, ISO" \
                 "ai — локальные LLM (llama.cpp, whisper)" \
                 "devops-aur — hadolint, tfsec, k3s" \
                 "xrdp — RDP-доступ к этой машине" | awk '{print $1}')
         else
-            read -rp "Дополнительно (через запятую: dev, ai, devops-aur, xrdp; пусто — ничего): " chosen
+            read -rp "Дополнительно (через запятую: devops, dev, ai, devops-aur, remote-x11, xrdp; пусто — ничего): " chosen
         fi
         # $chosen — имена групп через перевод строки: word split намеренный
         # shellcheck disable=SC2086
@@ -180,16 +191,21 @@ select_groups() {
     fi
     for opt in ${WITH//,/ }; do
         case "$opt" in
+            devops) add_group devops ;;
+            remote-x11) add_desktop_group x11; add_group server; add_group remote-x11; add_group server-aur ;;
             dev) add_group dev ;;
             ai) add_group ai ;;
             devops-aur) add_group devops-aur ;;
-            xrdp) add_aur_group server-aur ;;
+            xrdp) add_desktop_group x11; add_group server-aur ;;
             *) warn "неизвестная дополнительная группа: $opt" ;;
         esac
     done
+    if in_list "${GROUPS_REPO[*]}" desktop || in_list "${GROUPS_REPO[*]}" x11; then
+        add_desktop_group desktop-common
+    fi
     detect_hardware
     local g
-    for g in "${HW_GROUPS[@]:-}"; do [ -n "$g" ] && GROUPS_REPO+=("$g"); done
+    for g in "${HW_GROUPS[@]}"; do add_group "$g"; done
     [ -z "$SKIP_GROUP" ] || warn "группы исключены: $SKIP_GROUP"
     return 0
 }
@@ -197,7 +213,7 @@ select_groups() {
 group_selected() { # имя пакета → выбрана ли группа, в которой он есть
     local g
     for g in "${GROUPS_REPO[@]}" "${GROUPS_AUR[@]}"; do
-        list_pkgs "$g" | grep -qxF "$1" && return 0
+        grep -qxF "$1" <<< "$(list_pkgs "$g")" && return 0
     done
     return 1
 }
@@ -209,7 +225,7 @@ step_deps() {
     [ "$(id -u)" -ne 0 ] || die "Запускайте от обычного пользователя с sudo, не от root"
     info "профиль: $PROFILE"
     if [ "$DRY_RUN" -eq 0 ]; then sudo -v || die "нужен sudo"; fi
-    run sudo pacman -S --needed --noconfirm git base-devel gum pacman-contrib
+    run sudo pacman -S --needed --noconfirm git base-devel gum pacman-contrib python
     ok "базовые зависимости готовы"
 }
 
@@ -243,11 +259,13 @@ step_yay() {
     fi
     [ ${#GROUPS_AUR[@]} -gt 0 ] || { info "AUR-пакеты не выбраны, yay не нужен"; return; }
     local tmp
-    tmp=$(mktemp -d)
     info "собираем yay (зависимости AUR-пакетов)"
     if [ "$DRY_RUN" -eq 1 ]; then
-        info "git clone yay → makepkg -si (в $tmp)"
-    elif git clone --depth=1 https://aur.archlinux.org/yay.git "$tmp/yay" >/dev/null 2>&1 &&
+        info "git clone yay → makepkg -si (во временном каталоге)"
+        return
+    fi
+    tmp=$(mktemp -d)
+    if git clone --depth=1 https://aur.archlinux.org/yay.git "$tmp/yay" >/dev/null 2>&1 &&
         (cd "$tmp/yay" && makepkg -si --noconfirm); then
         :
     else
@@ -272,24 +290,30 @@ install_aur() {
     for p in "$@"; do yay -Qq "$p" &>/dev/null || to+=("$p"); done
     if [ ${#to[@]} -eq 0 ]; then ok "уже установлены"; return; fi
     info "${to[*]}"
-    if ! command -v yay >/dev/null; then warn "yay нет — пропускаю: ${to[*]}"; return; fi
+    if [ "$DRY_RUN" -eq 0 ] && ! command -v yay >/dev/null; then die "yay не установлен"; fi
     run yay -S --needed --noconfirm "${to[@]}"
     ok "${#to[@]} AUR-пакет(ов) установлено"
 }
 
 step_packages() {
     section "Пакеты"
-    local g
+    local g p
+    local -a repo=() aur=()
+    local -A seen=()
     for g in "${GROUPS_REPO[@]}"; do
-        info "репозитории · $g ($(list_pkgs "$g" | wc -l))"
-        # shellcheck disable=SC2046
-        install_repo $(list_pkgs "$g")
+        info "репозитории · $g"
+        while read -r p; do
+            if [[ ! ${seen[$p]+set} ]]; then repo+=("$p"); seen[$p]=1; fi
+        done < <(list_pkgs "$g")
     done
     for g in "${GROUPS_AUR[@]}"; do
-        info "AUR · $g ($(list_pkgs "$g" | wc -l))"
-        # shellcheck disable=SC2046
-        install_aur $(list_pkgs "$g")
+        info "AUR · $g"
+        while read -r p; do
+            if [[ ! ${seen[$p]+set} ]]; then aur+=("$p"); seen[$p]=1; fi
+        done < <(list_pkgs "$g")
     done
+    install_repo "${repo[@]}"
+    install_aur "${aur[@]}"
 }
 
 install_tree() { # install_tree <каталог репозитория> <корень назначения>
@@ -298,6 +322,7 @@ install_tree() { # install_tree <каталог репозитория> <кор�
         rel="${f#"$src_root"/}"
         # файлы, привязанные к необязательным пакетам, ставим только вместе с ними
         case "$rel" in
+            X11/* | share/xsessions/* | pam.d/*) group_selected i3-wm || continue ;;
             xrdp/* | polkit-1/*) group_selected xrdp || continue ;;
             fail2ban/*) group_selected fail2ban || continue ;;
             systemd/zram-generator.conf) group_selected zram-generator || continue ;;
@@ -334,7 +359,7 @@ display_manager() {
 ssh_port() { # порт sshd из конфигурации (по умолчанию 22)
     local port
     port=$(awk '/^[[:space:]]*Port[[:space:]]+[0-9]+/{p=$2} END{print p}' \
-        /etc/ssh/sshd_config /etc/ssh/sshd_config.d/*.conf 2>/dev/null | tail -n1)
+        /etc/ssh/sshd_config /etc/ssh/sshd_config.d/*.conf 2>/dev/null | tail -n1 || true)
     echo "${port:-22}"
 }
 
@@ -364,7 +389,7 @@ firewall_setup() {
     run sudo ufw default deny incoming
     run sudo ufw default allow outgoing
     run sudo ufw limit "$port/tcp" comment 'SSH'
-    if group_selected xrdp; then
+    if [ "$ENABLE_RDP" -eq 1 ] && group_selected xrdp; then
         info "RDP (3389) — только из локальной сети; из интернета — через SSH-туннель или вашу VPN"
         run sudo ufw allow from 10.0.0.0/8 to any port 3389 proto tcp
         run sudo ufw allow from 172.16.0.0/12 to any port 3389 proto tcp
@@ -380,21 +405,17 @@ step_services() {
     enable_now NetworkManager "NetworkManager"
 
     if [ "$PROFILE" = desktop ]; then
-        if have_pkg bluez; then enable_now bluetooth "bluetooth"; fi
+        if group_selected bluez && { have_pkg bluez || [ "$DRY_RUN" -eq 1 ]; }; then enable_now bluetooth "bluetooth"; fi
         if dm=$(display_manager) && [ "$dm" != gdm ]; then
             info "экран входа $dm уже включён — сессии Hyprland и i3 появятся и в нём"
-        else
+        elif group_selected gdm; then
             enable_now gdm "GDM"
         fi
-        if ask "Открыть SSH-доступ к этой машине (sshd)?"; then enable_now sshd "sshd"; fi
+        if [ "$ENABLE_SSH" -eq 1 ]; then enable_now sshd "sshd"; fi
     else
         enable_now sshd "sshd"
-        if have_pkg fail2ban; then enable_now fail2ban "fail2ban"; fi
-        if have_pkg xrdp; then
-            enable_now xrdp-sesman "xrdp-sesman"
-            enable_now xrdp "xrdp (порт 3389)"
-        fi
-        if have_pkg chrony; then
+        if group_selected fail2ban && { have_pkg fail2ban || [ "$DRY_RUN" -eq 1 ]; }; then enable_now fail2ban "fail2ban"; fi
+        if group_selected chrony && { have_pkg chrony || [ "$DRY_RUN" -eq 1 ]; }; then
             run sudo systemctl disable --now systemd-timesyncd
             enable_now chronyd "chrony (NTP)"
         fi
@@ -406,103 +427,48 @@ step_services() {
         fi
     fi
 
+    if [ "$ENABLE_RDP" -eq 1 ] && group_selected xrdp && { have_pkg xrdp || [ "$DRY_RUN" -eq 1 ]; }; then
+        enable_now xrdp-sesman "xrdp-sesman"
+        enable_now xrdp "xrdp (порт 3389)"
+    fi
     enable_now fstrim.timer "fstrim.timer (еженедельная очистка SSD)"
     enable_now paccache.timer "paccache.timer (очистка кэша пакетов)"
     enable_now reflector.timer "reflector.timer (свежие зеркала)"
 
-    if have_pkg docker && ask "Включить Docker и добавить $USER в группу docker?"; then
+    if [ "$ENABLE_DOCKER" -eq 1 ] && group_selected docker; then
         enable_now docker "Docker"
-        if ! id -nG "$USER" | tr ' ' '\n' | grep -qx docker; then
+        if ! grep -qw docker <<< "$(id -nG "$USER")"; then
             run sudo usermod -aG docker "$USER"
             info "$USER добавлен в группу docker"
         fi
     fi
-    if have_pkg libvirt && ! id -nG "$USER" | tr ' ' '\n' | grep -qx libvirt; then
-        run sudo usermod -aG libvirt "$USER"
-        info "$USER добавлен в группу libvirt"
-    fi
 
     # Таймеры пользователя
-    if systemctl --user show-environment &>/dev/null; then
+    if [ "$DRY_RUN" -eq 1 ] || systemctl --user show-environment &>/dev/null; then
+        run systemctl --user daemon-reload
+        if [ "$DRY_RUN" -eq 0 ] && [ ! -f "$HOME/.config/systemd/user/arch-setup-update-check.timer" ]; then
+            warn "unit-файлы не установлены; выполните --only configs,services"
+            return
+        fi
         run systemctl --user enable --now arch-setup-update-check.timer
         ok "ежедневная проверка обновлений включена"
-        if [ "$PROFILE" = server ] && ask "Включить «безголовый» рабочий стол :98 (для агентов и x11vnc)?"; then
+        if [ "$ENABLE_HEADLESS" -eq 1 ] && group_selected i3-wm; then
             run systemctl --user enable --now arch-setup-headless.service
             ok "безголовый рабочий стол включён (DISPLAY=:98)"
         fi
         info "резервные копии: настройте ~/.config/arch-setup/backup.env и выполните
           systemctl --user enable --now arch-setup-backup.timer"
+    else
+        warn "пользовательская шина недоступна; после входа выполните --only services"
     fi
-}
-
-backup_configs() {
-    local stamp name entry f
-    local n=2
-    stamp=$(date +%Y-%m-%d_%H-%M-%S)
-    LAST_BACKUP="$BACKUP_ROOT/$stamp"
-    while [ -e "$LAST_BACKUP" ]; do LAST_BACKUP="$BACKUP_ROOT/${stamp}_$n"; n=$((n + 1)); done   # повторный запуск в ту же секунду
-    if [ "$DRY_RUN" -eq 1 ]; then
-        info "копия текущих конфигов → $LAST_BACKUP"
-        return
-    fi
-    mkdir -p "$LAST_BACKUP/.config"
-    local f rel
-    for entry in "$CONFIGS"/.config/* "$CONFIGS"/.config/.[!.]*; do
-        [ -e "$entry" ] || continue
-        name=$(basename "$entry")
-        if is_overlay "$entry"; then
-            # объединяемый каталог: в копию — только те файлы пользователя, которые будут затёрты
-            while IFS= read -r -d '' f; do
-                rel="${f#"$entry"/}"
-                if [ -e "$HOME/.config/$name/$rel" ] && ! cmp -s "$f" "$HOME/.config/$name/$rel"; then
-                    mkdir -p "$LAST_BACKUP/.config/$name/$(dirname "$rel")"
-                    cp -a "$HOME/.config/$name/$rel" "$LAST_BACKUP/.config/$name/$rel"
-                fi
-            done < <(find "$entry" -type f -print0)
-        elif [ -e "$HOME/.config/$name" ]; then
-            mv "$HOME/.config/$name" "$LAST_BACKUP/.config/"
-        fi
-    done
-    for f in .zshrc .p10k.zsh .nanorc .Xresources .Xresources.d; do
-        if [ -e "$HOME/$f" ]; then cp -a "$HOME/$f" "$LAST_BACKUP/"; fi
-    done
-    if [ -e "$HOME/.local/share/nwg-look/gsettings" ]; then
-        mkdir -p "$LAST_BACKUP/.local/share/nwg-look"
-        cp -a "$HOME/.local/share/nwg-look/gsettings" "$LAST_BACKUP/.local/share/nwg-look/"
-    fi
-    ok "текущие конфиги сохранены в $LAST_BACKUP"
-}
-
-apply_configs() {
-    local f v
-    if [ "$DRY_RUN" -eq 1 ]; then
-        info "Configs/.config → ~/.config, dotfiles → ~"
-        return
-    fi
-    mkdir -p "$HOME/.config" "$HOME/.local/share/nwg-look"
-    cp -a "$CONFIGS/.config/." "$HOME/.config/"
-    for f in .zshrc .p10k.zsh .nanorc .Xresources .Xresources.d; do
-        if [ -e "$CONFIGS/$f" ]; then cp -a "$CONFIGS/$f" "$HOME/"; fi
-    done
-    if [ -e "$CONFIGS/.local/share/nwg-look/gsettings" ]; then
-        cp -a "$CONFIGS/.local/share/nwg-look/gsettings" "$HOME/.local/share/nwg-look/"
-    fi
-    # Закладки файлового менеджера — личные данные, а не конфигурация: возвращаем из копии
-    for v in gtk-3.0 gtk-4.0; do
-        if [ -e "$LAST_BACKUP/.config/$v/bookmarks" ]; then
-            mkdir -p "$HOME/.config/$v"
-            cp -a "$LAST_BACKUP/.config/$v/bookmarks" "$HOME/.config/$v/"
-        fi
-    done
-    chmod +x "$HOME"/.config/bin/*.sh 2>/dev/null || true
-    ok "конфиги применены"
 }
 
 step_configs() {
     section "Конфиги"
-    backup_configs
-    apply_configs
-    [ -e "$HOME/.config/bin/.env" ] || info "ключи для загрузки скриншотов: ~/.config/bin/.env (образец .env.example)"
+    local -a args=(install)
+    [ "$REPLACE_CONFIGS" -eq 0 ] || args+=(--replace)
+    [ "$DRY_RUN" -eq 0 ] || args+=(--dry-run)
+    BACKUP_DIR="$BACKUP_ROOT" python3 "$SELF_DIR/manage-configs.py" "${args[@]}"
 }
 
 step_shell() {
@@ -523,7 +489,7 @@ step_shell() {
     git_clone_once https://github.com/zsh-users/zsh-autosuggestions.git "$zsh_custom/plugins/zsh-autosuggestions"
     git_clone_once https://github.com/zsh-users/zsh-syntax-highlighting.git "$zsh_custom/plugins/zsh-syntax-highlighting"
     if ask "Сделать zsh оболочкой по умолчанию для $USER?"; then
-        run sudo chsh -s "$(command -v zsh)" "$USER"
+        run sudo chsh -s "$(command -v zsh || echo /usr/bin/zsh)" "$USER"
         ok "zsh — оболочка по умолчанию"
     fi
 }
@@ -546,13 +512,12 @@ install_cursor() {
 
 install_wallpapers() {
     local names name dest n=0
-    mkdir -p "$WALLPAPER_DIR"
-    if [ -n "$(find "$WALLPAPER_DIR" -maxdepth 1 -type f 2>/dev/null | head -1)" ]; then
-        ok "в $WALLPAPER_DIR уже есть обои"
-        return
-    fi
-    info "скачиваем несколько обоев из коллекции прототипа ($PROTOTYPE)"
+    info "фирменные обои → $WALLPAPER_DIR/arch-setup-dark.png"
     [ "$DRY_RUN" -eq 1 ] && return
+    mkdir -p "$WALLPAPER_DIR"
+    [ -e "$WALLPAPER_DIR/arch-setup-dark.png" ] || cp "$ROOT/docs/wallpapers/arch-setup-dark.png" "$WALLPAPER_DIR/"
+    [ "$EXTRA_WALLPAPERS" -eq 1 ] || return 0
+    info "скачиваем дополнительные обои из коллекции прототипа ($PROTOTYPE)"
     names=$(curl -fsSL --connect-timeout 10 --max-time 30 "$WALLPAPER_API" | jq -r '.page[].name' | shuf -n 5) || true
     while IFS= read -r name; do
         # имя из внешнего API: только имя файла, без путей и «..»
@@ -560,6 +525,7 @@ install_wallpapers() {
             '' | */* | *..*) continue ;;
         esac
         dest="$WALLPAPER_DIR/$name"
+        [ ! -e "$dest" ] && [ ! -L "$dest" ] || continue
         if curl --fail -fsSL --connect-timeout 10 --max-time 60 -o "$dest" "$WALLPAPER_RAW/$name"; then
             n=$((n + 1))
         else
@@ -575,8 +541,12 @@ install_wallpapers() {
 
 step_theme() {
     section "Тема"
+    if ! group_selected i3-wm && ! group_selected hyprland && [ "$ONLY" != theme ]; then
+        info "графическая сессия не выбрана"
+        return
+    fi
     local schema=org.gnome.desktop.interface
-    if [ "$DRY_RUN" -eq 0 ]; then
+    if [ "$DRY_RUN" -eq 0 ] && [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ] && command -v gsettings >/dev/null; then
         gsettings set $schema gtk-theme 'adw-gtk3-dark'
         gsettings set $schema color-scheme 'prefer-dark'
         gsettings set $schema icon-theme 'Papirus-Dark'
@@ -588,9 +558,8 @@ step_theme() {
         run nwg-look -a
     fi
     install_wallpapers
-    if [ -x "$HOME/.config/bin/change-wall.sh" ] && [ -n "$(find "$WALLPAPER_DIR" -maxdepth 1 -type f 2>/dev/null | head -1)" ]; then
-        info "применяем обои и палитру matugen"
-        run "$HOME/.config/bin/change-wall.sh" "$WALLPAPER_DIR" || warn "палитра применится при первом входе в сессию"
+    if [ -x "$HOME/.config/bin/restore-wall.sh" ] && [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]; then
+        run "$HOME/.config/bin/restore-wall.sh" "$WALLPAPER_DIR/arch-setup-dark.png" || warn "палитра применится при первом входе в сессию"
     fi
 }
 
@@ -600,8 +569,9 @@ step_finish() {
     if [ "$PROFILE" = desktop ]; then
         info "на экране входа GDM (шестерёнка) доступны сессии «Hyprland» и «i3 — arch-setup (X11)»"
     else
-        info "вход по SSH: ssh $USER@<адрес>;  рабочий стол по RDP: любой RDP-клиент, порт 3389"
-        info "поделиться экраном по VNC: ~/.config/bin/x11vnc-start.sh"
+        info "вход по SSH: ssh $USER@<адрес>"
+        if [ "$ENABLE_RDP" -eq 1 ]; then info "рабочий стол по RDP: порт 3389"; fi
+        if group_selected i3-wm; then info "VNC через SSH-туннель: ~/.config/bin/x11vnc-start.sh"; fi
     fi
     info "документация и сочетания клавиш: README.md в $ROOT"
     info "репозиторий: $REPO_URL (проект-прототип: $PROTOTYPE)"
@@ -613,7 +583,23 @@ trap 'die "ошибка в строке $LINENO: $BASH_COMMAND"' ERR
 
 select_profile
 select_groups
+if { group_selected i3-wm || group_selected hyprland; } && ! group_selected kitty; then
+    die "графические профили требуют desktop-common"
+fi
+if [ "$ENABLE_DOCKER" -eq 1 ] && ! group_selected docker; then
+    die "--enable-docker требует --with devops"
+fi
+if [ "$ENABLE_HEADLESS" -eq 1 ] && ! group_selected i3-wm; then
+    die "--enable-headless требует X11"
+fi
+if [ "$ENABLE_RDP" -eq 1 ] && ! group_selected xrdp; then
+    die "--enable-rdp требует --with xrdp или профиль server"
+fi
+if group_selected xrdp && ! group_selected i3-wm; then
+    die "xrdp требует группу x11"
+fi
 info "группы пакетов: ${GROUPS_REPO[*]:-} ${GROUPS_AUR[*]:-}"
+info "профиль: $PROFILE · SSH desktop=$ENABLE_SSH · Docker=$ENABLE_DOCKER · RDP=$ENABLE_RDP · headless=$ENABLE_HEADLESS"
 [ "$DRY_RUN" -eq 1 ] && warn "режим --dry-run: ничего не меняется"
 
 for step in "${STEPS[@]}"; do

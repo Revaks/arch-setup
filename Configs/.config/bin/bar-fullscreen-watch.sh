@@ -8,6 +8,7 @@
 # так панель ведёт себя одинаково при F11, смене рабочего стола и закрытии окна.
 #
 set -uo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/session-lib.sh"
 
 command -v i3-msg >/dev/null 2>&1 || exit 0
 command -v jq >/dev/null 2>&1 || exit 0
@@ -23,7 +24,8 @@ fi
 printf '%s\n' "$$" >"$lock" 2>/dev/null || true
 trap 'rm -f "$lock"' EXIT
 
-hidden=0
+state="$(session_state_dir)"
+hidden=-1
 
 # 1, если окно в фокусе развёрнуто на весь экран (в том числе глобально).
 # Проверяем именно окно (.window != 0): у i3 пустой рабочий стол тоже помечен
@@ -38,13 +40,19 @@ is_fullscreen() {
 
 apply() {
     local fs
+    if [ -f "$state/panel-hidden" ]; then
+        # The global i3 config still reserves space on newly created workspaces.
+        i3-msg -q "gaps top current set 0" >/dev/null 2>&1 || true
+        hidden=-1
+        return
+    fi
     if is_fullscreen; then fs=1; else fs=0; fi
     [ "$fs" = "$hidden" ] && return 0
     hidden="$fs"
     if [ "$fs" = 1 ]; then
-        polybar-msg cmd hide >/dev/null 2>&1 || true
+        for pid in $(pids_on_display polybar); do polybar-msg -p "$pid" cmd hide >/dev/null 2>&1 || true; done
     else
-        polybar-msg cmd show >/dev/null 2>&1 || true
+        for pid in $(pids_on_display polybar); do polybar-msg -p "$pid" cmd show >/dev/null 2>&1 || true; done
     fi
 }
 

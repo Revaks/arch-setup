@@ -1,0 +1,20 @@
+# Общие компоненты графических сессий.
+rofi                    # меню выхода и диалоги
+zenity
+kitty
+inter-font
+ttf-jetbrains-mono-nerd
+ttf-nerd-fonts-symbols
+adw-gtk-theme
+papirus-icon-theme
+brightnessctl
+pavucontrol
+blueman
+bluez-utils
+network-manager-applet
+satty
+lm_sensors
+libpulse
+nm-connection-editor
+gtk-layer-shell
+python-gobject

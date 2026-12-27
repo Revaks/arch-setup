@@ -45,7 +45,7 @@ require("hyprland.colors")
 hl.config({
     general = {
         gaps_in = 4,
-        gaps_out = 7,
+        gaps_out = 8,
         gaps_workspaces = 20,
 
         border_size = 2,
@@ -69,10 +69,10 @@ hl.config({
 
     -- https://wiki.hyprland.org/Configuring/Variables/#decoration
     decoration = {
-        rounding = 13,
+        rounding = 12,
 
-        active_opacity = 0.94,
-        inactive_opacity = 0.94,
+        active_opacity = 1.0,
+        inactive_opacity = 1.0,
 
         blur = {
             enabled = true,

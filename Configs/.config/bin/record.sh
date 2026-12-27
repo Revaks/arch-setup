@@ -10,10 +10,36 @@ OUTPUT_DIR="$HOME/Videos/Recordings"
 source "$(dirname "${BASH_SOURCE[0]}")/session-lib.sh"
 if is_x11; then area_tool=slop; else area_tool=slurp; fi
 
-if [[ ! -d "$OUTPUT_DIR" ]]; then
-    notify-send "Screen recording" "Directory does not exist: $OUTPUT_DIR" -u critical -t 3000
-    exit 1
+state="$(session_state_dir)"
+rec="$state/record.pid"
+webcam="$state/webcam.pid"
+
+# Keep the start time with each PID so an unrelated recycled PID is never signalled.
+process_start() { awk '$3 != "Z" {print $22}' "/proc/$1/stat" 2>/dev/null; }
+remember() { printf '%s %s\n' "$2" "$(process_start "$2")" >"$1"; }
+read_pid() {
+    local pid start
+    [ -r "$1" ] && read -r pid start <"$1" || return 1
+    [[ $pid =~ ^[0-9]+$ && -n $start ]] || return 1
+    [ "$(process_start "$pid")" = "$start" ] || return 1
+    kill -0 "$pid" 2>/dev/null || return 1
+    echo "$pid"
+}
+if [ "${1:-}" = --status ]; then
+    if read_pid "$rec" >/dev/null; then
+        start="$(stat -c %Y "$rec")"
+        elapsed=$(( $(date +%s) - start ))
+        printf '● REC %02d:%02d\n' "$((elapsed / 60))" "$((elapsed % 60))"
+    fi
+    exit 0
 fi
+exec 9>"$state/record.lock"
+flock -n 9 || exit 0
+mkdir -p "$OUTPUT_DIR" || exit 1
+command -v gpu-screen-recorder >/dev/null || {
+    notify-send "Запись экрана" "gpu-screen-recorder не установлен" -u critical
+    exit 1
+}
 
 SCOPE=""
 AUDIO="false"
@@ -28,7 +54,9 @@ for arg in "$@"; do
 done
 
 cleanup_webcam() {
-    pkill -f "WebcamOverlay" 2>/dev/null
+    local pid
+    if pid="$(read_pid "$webcam")"; then kill "$pid" 2>/dev/null || true; fi
+    rm -f "$webcam"
 }
 
 start_webcam_overlay() {
@@ -62,7 +90,8 @@ start_webcam_overlay() {
         -noborder \
         -fflags nobuffer -flags low_delay \
         -probesize 32 -analyzeduration 0 \
-        -loglevel quiet &
+        -loglevel quiet 9>&- &
+    remember "$webcam" "$!"
     sleep 1
 }
 
@@ -79,48 +108,35 @@ start_screenrecording() {
 
     # $audio_args — «-a default_output|default_input» или пусто: word split намеренный
     # shellcheck disable=SC2086
-    gpu-screen-recorder -w "$@" -f 60 -c mp4 -o "$filename" $audio_args &
-
-    toggle_screenrecording_indicator
+    gpu-screen-recorder -w "$@" -f 60 -c mp4 -o "$filename" $audio_args 9>&- &
+    remember "$rec" "$!"
+    sleep 0.3
+    if ! read_pid "$rec" >/dev/null; then
+        cleanup_webcam
+        rm -f "$rec"
+        notify-send "Запись экрана" "Не удалось запустить рекордер" -u critical
+    fi
 }
 
 stop_screenrecording() {
-    pkill -SIGINT -f "gpu-screen-recorder" # SIGINT required to save video properly
-
-    # Wait a maximum of 5 seconds to finish before hard killing
-    local count=0
-    while pgrep -f "gpu-screen-recorder" >/dev/null && [ $count -lt 50 ]; do
+    local pid count=0
+    pid="$(read_pid "$rec")" || return 0
+    kill -INT "$pid" 2>/dev/null || true
+    while read_pid "$rec" >/dev/null && [ "$count" -lt 50 ]; do
         sleep 0.1
         count=$((count + 1))
     done
-
-    if pgrep -f "gpu-screen-recorder" >/dev/null; then
-        pkill -9 -f "gpu-screen-recorder"
-        cleanup_webcam
-        notify-send "Screen recording" "Recording process had to be force-killed. Video may be corrupted." -u critical -t 5000
+    if read_pid "$rec" >/dev/null; then
+        notify-send "Запись экрана" "Рекордер ещё сохраняет видео" -u critical
     else
+        rm -f "$rec"
         cleanup_webcam
-        notify-send "Screen recording" "Saved to $OUTPUT_DIR" -t 2000
+        notify-send "Запись экрана" "Сохранено в $OUTPUT_DIR"
     fi
-    toggle_screenrecording_indicator
 }
 
-toggle_screenrecording_indicator() {
-    panel_signal 8
-}
-
-screenrecording_active() {
-    pgrep -f "gpu-screen-recorder" >/dev/null || pgrep -x "$area_tool" >/dev/null || pgrep -f "WebcamOverlay" >/dev/null
-}
-
-if screenrecording_active; then
-    if pgrep -x "$area_tool" >/dev/null; then
-        pkill -x "$area_tool" 2>/dev/null
-    elif pgrep -f "WebcamOverlay" >/dev/null && ! pgrep -f "gpu-screen-recorder" >/dev/null; then
-        cleanup_webcam
-    else
-        stop_screenrecording
-    fi
+if read_pid "$rec" >/dev/null; then
+    stop_screenrecording
 elif [[ "$SCOPE" == "output" ]] && is_x11; then
     # X11: весь экран целиком
     start_screenrecording screen

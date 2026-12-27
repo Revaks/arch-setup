@@ -19,8 +19,8 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("uwsm app -- wl-clip-persist --clipboard regular --write-timeout 1000 --selection-size-limit 2097152 --all-mime-type-regex '(?i)^(?!(?:image|audio|video|font|model)/|x-kde-passwordManagerHint).+'")
 
     hl.exec_cmd("uwsm app -- swaync -c ~/.config/swaync/config.json")
-    hl.exec_cmd("uwsm app -- waybar -c ~/.config/waybar/config.jsonc -s ~/.config/waybar/styles.css")
-    hl.exec_cmd("uwsm app -- vicinae server --replace")
+    hl.exec_cmd("uwsm app -- ~/.config/bin/waybar-launch.sh")
+    hl.exec_cmd("uwsm app -- vicinae server")
 
     --- Recommended
     hl.exec_cmd("uwsm app -- nm-applet")

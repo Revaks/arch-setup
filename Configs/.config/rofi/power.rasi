@@ -3,12 +3,7 @@
 /* список: те же шесть действий, иконки и порядок, что и в wlogout. */
 /* Цвета через rgba(): восьмизначный hex (#RRGGBBAA) эта версия rofi не принимает. */
 
-* {
-    bg:     rgba(28, 27, 29, 0.96);
-    fg:     #e6e1e3;
-    hover:  rgba(60, 57, 62, 0.98);
-    edge:   rgba(72, 70, 72, 1);
-}
+@import "./colors.rasi"
 
 configuration {
     font: "JetBrainsMono Nerd Font 15";
@@ -18,9 +13,9 @@ configuration {
 
 window {
     width: 440px;
-    background-color: @bg;
+    background-color: @background;
     border: 2px;
-    border-color: @edge;
+    border-color: @selected;
     border-radius: 20px;
     padding: 14px;
 }
@@ -44,11 +39,11 @@ element {
 }
 
 element selected {
-    background-color: @hover;
+    background-color: @background-alt;
 }
 
 element-text {
-    text-color: @fg;
+    text-color: @foreground;
     background-color: transparent;
     vertical-align: 0.5;
 }

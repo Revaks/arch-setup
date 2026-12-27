@@ -1,11 +1,8 @@
 #!/usr/bin/env bash
-
-set -eou pipefail
-
-#kitty @ ls | ./kitty-convert-dump.py > session.conf
-
-kitty @ ls | "$HOME/.config/kitty/kitty-convert-dump.py" > "$HOME/.config/kitty/session.conf"
-
+set -euo pipefail
+session="$HOME/.config/kitty/session.conf"
+temp="$(mktemp "$(dirname "$session")/.session.XXXXXX")"
+trap 'rm -f "$temp"' EXIT
+kitty @ ls | "$HOME/.config/kitty/kitty-convert-dump.py" > "$temp"
+mv "$temp" "$session"
 echo "kitty session dumped"
-
-echo; read -r -p "Press Enter to exit"; echo ""
