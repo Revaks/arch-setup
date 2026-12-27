@@ -1,0 +1,2 @@
+# Optional graphical early boot with Plymouth.
+plymouth

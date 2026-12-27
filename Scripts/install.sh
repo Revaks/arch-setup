@@ -14,7 +14,7 @@
 #   --replace-configs    заменить конфликтующие файлы после создания копии
 #   --enable-ssh, --enable-docker, --enable-rdp, --enable-headless    явное включение возможностей
 #   --extra-wallpapers    загрузить дополнительную коллекцию
-# Шаги: deps pacman yay packages system configs services shell theme finish
+# Шаги: deps pacman yay packages system configs services shell theme boot-splash finish
 #
 set -euo pipefail
 
@@ -34,7 +34,7 @@ WALLPAPER_RAW="https://share.rzx.ovh/raw"
 CURSOR_URL="https://github.com/ful1e5/Bibata_Cursor/releases/download/v2.0.7/Bibata-Modern-Classic.tar.xz"
 
 PROFILE="" ASSUME_YES=0 DRY_RUN=0 ONLY="" SKIP="" WITH="" SKIP_GROUP=""
-STEPS=(deps pacman yay packages system configs services shell theme finish)
+STEPS=(deps pacman yay packages system configs services shell theme boot-splash finish)
 GROUPS_REPO=() GROUPS_AUR=() HW_GROUPS=()
 REPLACE_CONFIGS=0
 ENABLE_SSH=0 ENABLE_DOCKER=0 ENABLE_HEADLESS=0 ENABLE_RDP=0 EXTRA_WALLPAPERS=0
@@ -176,6 +176,7 @@ select_groups() {
         local chosen
         if command -v gum >/dev/null; then
             chosen=$(gum choose --no-limit --header "Дополнительно (пробел — выбрать)" \
+                "boot-splash — логотип Arch Linux при загрузке (GRUB, mkinitcpio)" \
                 "devops — инструменты DevOps" \
                 "remote-x11 — удалённый рабочий стол i3" \
                 "dev — разработка ПО: Go, Rust, Qt, виртуализация, ISO" \
@@ -183,7 +184,7 @@ select_groups() {
                 "devops-aur — hadolint, tfsec, k3s" \
                 "xrdp — RDP-доступ к этой машине" | awk '{print $1}')
         else
-            read -rp "Дополнительно (через запятую: devops, dev, ai, devops-aur, remote-x11, xrdp; пусто — ничего): " chosen
+            read -rp "Дополнительно (через запятую: boot-splash, devops, dev, ai, devops-aur, remote-x11, xrdp; пусто — ничего): " chosen
         fi
         # $chosen — имена групп через перевод строки: word split намеренный
         # shellcheck disable=SC2086
@@ -191,6 +192,7 @@ select_groups() {
     fi
     for opt in ${WITH//,/ }; do
         case "$opt" in
+            boot-splash) add_group boot-splash ;;
             devops) add_group devops ;;
             remote-x11) add_desktop_group x11; add_group server; add_group remote-x11; add_group server-aur ;;
             dev) add_group dev ;;
@@ -563,6 +565,16 @@ step_theme() {
     fi
 }
 
+step_boot_splash() {
+    group_selected plymouth || return 0
+    section "Заставка загрузки"
+    if [ "$DRY_RUN" -eq 1 ]; then
+        "$SELF_DIR/boot-splash.sh" --dry-run
+    else
+        "$SELF_DIR/boot-splash.sh" --enable
+    fi
+}
+
 step_finish() {
     section "Готово"
     ok "профиль $PROFILE настроен"
@@ -614,6 +626,7 @@ for step in "${STEPS[@]}"; do
         configs) step_configs ;;
         shell) step_shell ;;
         theme) step_theme ;;
+        boot-splash) step_boot_splash ;;
         finish) step_finish ;;
     esac
 done

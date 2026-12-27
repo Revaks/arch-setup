@@ -133,6 +133,9 @@ esac
         self.assertIn("kitty", remote)
         self.assertIn("matugen-bin", remote)
         self.assertIn("xrdp", remote)
+        splash = self.installer("--with", "boot-splash", "--only", "packages", "--dry-run").stdout
+        self.assertIn("репозитории · boot-splash", splash)
+        self.assertIn("plymouth", splash)
 
     def test_missing_sensors(self):
         for command in ("sensors", "asusctl", "brightnessctl"):

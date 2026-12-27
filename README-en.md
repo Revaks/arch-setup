@@ -134,8 +134,8 @@ curl -fsSL https://raw.githubusercontent.com/Revaks/arch-setup/main/install.sh \
 | `--profile desktop\|server\|server-core` | workstation, full server, or server without graphical packages |
 | `--yes` | no questions (`desktop` by default) |
 | `--dry-run` | show commands only |
-| `--only` / `--skip` | run/skip steps: `deps,pacman,yay,packages,system,configs,services,shell,theme` |
-| `--with devops,dev,ai,devops-aur,remote-x11,xrdp` | optional package groups |
+| `--only` / `--skip` | run/skip steps: `deps,pacman,yay,packages,system,configs,services,shell,theme,boot-splash` |
+| `--with devops,dev,ai,devops-aur,remote-x11,xrdp,boot-splash` | optional package groups |
 | `--enable-ssh` | start SSH on desktop |
 | `--enable-docker` | start Docker and grant socket access (requires devops) |
 | `--enable-rdp` | start xrdp if selected |
@@ -151,6 +151,21 @@ services are retained. The bootstrap dry run prints the download plan if sources
 
 After a desktop reboot GDM offers **“i3 — arch-setup (X11)”** next to **Hyprland**.
 
+### Early boot splash
+
+On Arch Linux with a standard GRUB + mkinitcpio setup, enable Plymouth with
+the official Arch logo on a graphite background.
+
+```bash
+Scripts/boot-splash.sh --dry-run
+Scripts/boot-splash.sh --enable
+Scripts/boot-splash.sh --disable
+```
+
+Alternatively select `--with boot-splash` during installation. GRUB and
+mkinitcpio drop-ins preserve existing parameters; the installer saves boot files
+before rebuilding and rolls them back on failure. See [boot splash](docs/boot-splash.md).
+
 ### What gets installed
 
 | Group | Profile | Contents |
@@ -160,6 +175,7 @@ After a desktop reboot GDM offers **“i3 — arch-setup (X11)”** next to **Hy
 | `desktop-common` | graphical profiles | Kitty, Matugen, Rofi, GTK, fonts, device controls |
 | `x11` | desktop, server, remote-x11 | i3, picom, polybar, dunst, rofi, feh, maim/slop, clipmenu, i3lock, xsettingsd |
 | `apps` | desktop | Firefox, KeePassXC, LibreOffice, Calibre, tesseract, Remmina, Steam |
+| `boot-splash` | optional | Plymouth |
 | `devops` | server, optional | Docker, Podman, kubectl/helm/k9s, Terraform/OpenTofu, Ansible, sops, trivy, network tools |
 | `dev` | optional | Go, Rust, Qt Creator, virtualization, ISO tooling |
 | `ai` | optional | llama.cpp, whisper.cpp |
