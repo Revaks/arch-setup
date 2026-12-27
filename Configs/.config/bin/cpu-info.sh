@@ -10,12 +10,13 @@ else
 fi
 
 # Get CPU temperature in Celsius
-temp=$(sensors | awk '/Package id 0/ {print $4}' | awk -F '[+.]' '{print $2}') # Package temperature
+temp=$(sensors 2>/dev/null | awk '/Package id 0/ {print $4}' | awk -F '[+.]' '{print $2}') # Package temperature
 if [[ -z "$temp" ]]; then
-    temp=$(sensors | awk '/Tctl/ {print $2}' | tr -d '+°C') # Fallback to Tctl if Package id 0 is empty
+    temp=$(sensors 2>/dev/null | awk '/Tctl/ {print $2}' | tr -d '+°C') # Fallback to Tctl if Package id 0 is empty
 fi
-if [[ -z "$temp" ]]; then
-    temp="N/A" # If no temp found, set to N/A
+if ! [[ "$temp" =~ ^[0-9]+(\.[0-9]+)?$ ]]; then
+    echo '{"text":"","tooltip":""}'
+    exit 0
 fi
 
 # Map icons based on temperature and utilization

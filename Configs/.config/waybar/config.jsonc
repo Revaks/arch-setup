@@ -6,60 +6,44 @@
   "passthrough": false,
   "gtk-layer-shell": true,
   "reload_style_on_change": true,
-
-  // Positions
   "modules-left": [
-    "custom/idle_inhibitor",
-    "hyprland/workspaces", // workspaces
-    "hyprland/window" // window title
+    "custom/launcher",
+    "hyprland/workspaces",
+    "hyprland/window"
   ],
-
   "modules-center": [
-    "custom/cpu",
-    "custom/cpuinfo",
-    "memory",
-    "clock#time",
-    "clock#date"
+    "clock#date",
+    "clock#time"
   ],
-
   "modules-right": [
-    "network", // network speed
-    "bluetooth", // bluetooth adapter status
+    "custom/idle_inhibitor",
     "tray",
     "privacy",
-    "hyprland/language", // language indicator
+    "custom/record",
+    "hyprland/language",
+    "custom/connection",
     "pulseaudio",
-    "pulseaudio#microphone",
-    "custom/backlight",
-    "custom/powerprofile", // power profile (asusctl)
     "battery",
-    "custom/power" // power button
+    "custom/settings"
   ],
-
-
-  // Left modules
   "custom/idle_inhibitor": {
-    "format": "󰣇",
-    "exec": "~/.config/bin/idle-inhibitor.sh",
+    "exec": "~/.config/bin/idle-inhibitor.sh --icon",
     "on-click": "~/.config/bin/idle-inhibitor.sh --toggle",
-    "return-type": "json",
-    "tooltip": true,
-    "interval": 10,
-    "min-length": 2,
-    "max-length": 2
+    "interval": 5,
+    "tooltip-format": "Не засыпать"
   },
-
   "hyprland/workspaces": {
     "disable-scroll": false,
     "tooltip": false,
-    "on-scroll-up": "hyprctl dispatch workspace -1",
-    "on-scroll-down": "hyprctl dispatch workspace +1",
     "sort-by-number": true,
     "persistent-workspaces": {
-      "*": [ 1, 2, 3 ]
+      "*": [
+        1,
+        2,
+        3
+      ]
     }
   },
-
   "hyprland/window": {
     "format": "{}",
     "tooltip": false,
@@ -67,22 +51,16 @@
     "icon": true,
     "icon-size": 14,
     "rewrite": {
-      // Desktop
       "": "  Hyprland",
-
-      // Security
       "Authenticate": "  Authenticate"
     },
     "min-length": 3,
-    "max-length": 55
+    "max-length": 24
   },
-
-
-  // Central modules
   "custom/cpu": {
     "exec": "~/.config/bin/cpu-usage.sh",
     "return-type": "json",
-    "on-click": "missioncenter",
+    "on-click": "kitty -e btop",
     "tooltip": true,
     "interval": 5,
     "min-length": 6,
@@ -92,13 +70,11 @@
     "exec": "~/.config/bin/cpu-info.sh",
     "return-type": "json",
     "format": "{}",
-    "on-click": "psensor",
+    "on-click": "kitty -e btop",
     "tooltip": true,
     "interval": 5,
-    "min-length": 6,
     "max-length": 6
   },
-
   "memory": {
     "states": {
       "c": 90
@@ -108,22 +84,20 @@
     "tooltip": true,
     "tooltip-format": "Memory Used: {used:0.1f} GB / {total:0.1f} GB",
     "interval": 5,
-    "on-click": "kitty sh -c btop",
+    "on-click": "kitty -e btop",
     "min-length": 6,
     "max-length": 6
   },
-
   "clock#time": {
-    "format": "󱑂 {:%H:%M}",
+    "format": "{:%H:%M}",
     "tooltip": true,
-    "on-click": "gnome-clocks",
-    "tooltip-format": "12-hour Format: {:%I:%M %p}",
+    "on-click": "zenity --calendar",
+    "tooltip-format": "{:%A, %d %B %Y}",
     "min-length": 7,
     "max-length": 7
   },
-
   "clock#date": {
-    "format": "󰨳 {:%m-%d}",
+    "format": "{:%a, %d %b}",
     "tooltip-format": "<tt>{calendar}</tt>",
     "calendar": {
       "mode": "month",
@@ -138,15 +112,11 @@
       "on-scroll-up": "shift_up",
       "on-scroll-down": "shift_down"
     },
-    "on-click": "gnome-calendar",
-    "min-length": 7,
-    "max-length": 7
+    "on-click": "zenity --calendar",
+    "min-length": 0,
+    "max-length": 18
   },
-
-
-  // Right modules
   "network": {
-    "interface": "*0",
     "interval": 5,
     "format": " {bandwidthTotalBytes}",
     "format-alt": " {bandwidthUpBytes}  {bandwidthDownBytes}",
@@ -154,10 +124,9 @@
     "tooltip-format": "  {ifname} \n {bandwidthUpBytes}  {bandwidthDownBytes}",
     "tooltip-format-wifi": "󰖩 {essid} ({signalStrength}%) \n {bandwidthUpBytes}  {bandwidthDownBytes}",
     "tooltip-format-disconnected": "Disconnected",
-    "on-click-right": "portmaster",
-    "max-length": 24
+    "on-click-right": "nm-connection-editor",
+    "max-length": 12
   },
-
   "bluetooth": {
     "format": "{icon}",
     "format-icons": {
@@ -175,13 +144,11 @@
     "min-length": 2,
     "max-length": 2
   },
-
   "tray": {
     "icon-size": 13,
     "rotate": 0,
     "spacing": 10
   },
-
   "privacy": {
     "icon-spacing": 8,
     "icon-size": 14,
@@ -205,7 +172,6 @@
       }
     ]
   },
-
   "hyprland/language": {
     "format": "󰇧 {}",
     "format-en": "EN",
@@ -214,7 +180,6 @@
     "min-length": 4,
     "max-length": 4
   },
-
   "pulseaudio": {
     "format": "{icon} {volume}%",
     "format-muted": "󰝟 {volume}%",
@@ -235,7 +200,6 @@
     "min-length": 6,
     "max-length": 6
   },
-
   "pulseaudio#microphone": {
     "format": "{format_source}",
     "rotate": 0,
@@ -244,13 +208,12 @@
     "tooltip": true,
     "tooltip-format": "{source_desc} - {source_volume}%",
     "on-click": "~/.config/bin/mic-control.sh m",
-    "on-click-right": "easyeffects",
+    "on-click-right": "pavucontrol",
     "on-scroll-up": "~/.config/bin/mic-control.sh i",
     "on-scroll-down": "~/.config/bin/mic-control.sh d",
     "min-length": 2,
     "max-length": 2
   },
-
   "custom/backlight": {
     "exec": "~/.config/bin/brightness-control.sh",
     "return-type": "json",
@@ -262,7 +225,6 @@
     "min-length": 6,
     "max-length": 6
   },
-
   "custom/powerprofile": {
     "exec": "~/.config/bin/asus-profile.sh",
     "return-type": "json",
@@ -273,7 +235,6 @@
     "min-length": 2,
     "max-length": 2
   },
-
   "battery": {
     "states": {
       "warning": 30,
@@ -301,7 +262,6 @@
     "min-length": 6,
     "max-length": 6
   },
-
   "custom/power": {
     "format": "",
     "tooltip": false,
@@ -310,5 +270,29 @@
     "interval": 86400,
     "max-length": 2,
     "min-length": 2
+  },
+  "height": 32,
+  "custom/launcher": {
+    "format": "󰣇",
+    "on-click": "~/.config/bin/app-launch.sh",
+    "tooltip-format": "Приложения (Super+R)"
+  },
+  "custom/settings": {
+    "format": "󰒓",
+    "on-click": "~/.config/bin/quick-settings.sh",
+    "on-click-right": "~/.config/bin/logout-launch.sh",
+    "tooltip-format": "Быстрые настройки (Super+I)"
+  },
+  "custom/connection": {
+    "exec": "~/.config/bin/connection-status.sh",
+    "interval": 5,
+    "on-click": "~/.config/bin/quick-settings.sh",
+    "tooltip-format": "Сетевые подключения"
+  },
+  "custom/record": {
+    "exec": "~/.config/bin/record.sh --status",
+    "interval": 1,
+    "on-click": "~/.config/bin/record.sh",
+    "tooltip-format": "Запись экрана"
   }
 }

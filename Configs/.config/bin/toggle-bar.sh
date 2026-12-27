@@ -1,13 +1,22 @@
 #!/bin/bash
-# Скрыть или снова показать панель (Super+Escape) — только на текущем X-экране.
-# Место под панель задаётся отступом сверху (gaps top), поэтому при скрытии
-# он уменьшается, а при показе возвращается.
-source "$HOME/.config/bin/session-lib.sh"
-
-if [ -n "$(pids_on_display polybar)" ]; then
-    for pid in $(pids_on_display polybar); do kill "$pid"; done
-    i3-msg -q "gaps top 7" 2>/dev/null || true
+# Toggle only the panel of the current session.
+source "$(dirname "${BASH_SOURCE[0]}")/session-lib.sh"
+if is_x11; then
+    state="$(session_state_dir)"
+    if [ -n "$(pids_on_display polybar)" ]; then
+        touch "$state/panel-hidden"
+        for pid in $(pids_on_display polybar); do kill "$pid"; done
+        i3-msg -q "gaps top all set 0"
+    else
+        rm -f "$state/panel-hidden"
+        "$HOME/.config/bin/polybar-launch.sh"
+        i3-msg -q "gaps top all set 39"
+    fi
 else
-    "$HOME/.config/bin/polybar-launch.sh" main
-    i3-msg -q "gaps top 42" 2>/dev/null || true # как gaps top в i3/config при старте
+    pids="$(pids_in_session waybar)"
+    if [ -n "$pids" ]; then
+        for pid in $pids; do kill "$pid"; done
+    else
+        setsid "$HOME/.config/bin/waybar-launch.sh" >/dev/null 2>&1 &
+    fi
 fi

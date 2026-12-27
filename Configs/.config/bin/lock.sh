@@ -74,7 +74,7 @@ fi
 # если GTK-блокировщик был завершён снаружи.
 if [ "$lock_rc" -ne 0 ] && [ "${LOCK_NO_FALLBACK:-0}" != 1 ]; then
     i3lock --nofork "${image_args[@]}" \
-        --clock --time-str '%I:%M' --date-str '%A, %B %d' \
+        --clock --time-str '%H:%M' --date-str '%A, %B %d' \
         --time-pos "x+w/2:y+h/2-150" \
         --date-pos "x+w/2:y+h/2-250" \
         --greeter-pos "x+w/2:y+h/2-50" \
@@ -89,7 +89,7 @@ if [ "$lock_rc" -ne 0 ] && [ "${LOCK_NO_FALLBACK:-0}" != 1 ]; then
         --insidever-color FFFFFFFF --ringver-color 00000000 \
         --insidewrong-color FFFFFFFF --ringwrong-color 00000000 \
         --keyhl-color FFFFFFFF --bshl-color FFFFFFFF \
-        --no-modkey-text \
+        --keylayout 0 \
         --pass-media-keys --pass-screen-keys --pass-volume-keys
     lock_rc=$?
 fi

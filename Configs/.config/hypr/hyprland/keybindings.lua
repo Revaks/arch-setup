@@ -30,7 +30,7 @@ hl.bind(mainMod .. " + K", hl.dsp.exec_cmd("uwsm app -- " .. passwordManager))
 
 hl.bind(mainMod .. " + SHIFT + E", hl.dsp.exec_cmd("vicinae vicinae://launch/core/search-emojis"))
 
-hl.bind(mainMod .. " + R", hl.dsp.exec_cmd("vicinae toggle"))
+hl.bind(mainMod .. " + R", hl.dsp.exec_cmd("~/.config/bin/app-launch.sh"))
 
 hl.bind(mainMod .. " + V", hl.dsp.exec_cmd("vicinae vicinae://launch/clipboard/history"))
 hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("swaync-client -t -sw"))
@@ -38,13 +38,15 @@ hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("swaync-client -t -sw"))
 
 -- Change wallpaper
 hl.bind(mainMod .. " + ALT + P", hl.dsp.exec_cmd("~/.config/bin/change-wall.sh ~/Pictures/Wallpapers"))
-hl.bind(mainMod .. " + SHIFT + P", hl.dsp.exec_cmd("vicinae vicinae://launch/@sovereign/store.vicinae.awww-switcher/wpgrid"))
+hl.bind(mainMod .. " + SHIFT + P", hl.dsp.exec_cmd("~/.config/bin/wall-selector.sh ~/Pictures/Wallpapers"))
 
 
 -- Toggle Waybar
-hl.bind(mainMod .. " + ESCAPE", hl.dsp.exec_cmd("killall waybar || uwsm app -- waybar -c ~/.config/waybar/config.jsonc -s ~/.config/waybar/styles.css"))
+hl.bind(mainMod .. " + ESCAPE", hl.dsp.exec_cmd("~/.config/bin/toggle-bar.sh"))
 
 -- Toggle Microphone
+hl.bind(mainMod .. " + I", hl.dsp.exec_cmd("~/.config/bin/quick-settings.sh"))
+
 hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("~/.config/bin/mic-control.sh m"))
 
 -- Screen Recording
@@ -63,8 +65,8 @@ hl.bind(mainMod .. " + ALT + S", hl.dsp.exec_cmd("systemctl suspend"), { locked 
 
 
 -- Screenshots
-hl.bind("Print", hl.dsp.exec_cmd("hyprshot -m output -t 1500 -o ~/Pictures/Screen -f $(date +%F_%H-%M-%S)_hyprshot.png"))
-hl.bind("SHIFT + Print", hl.dsp.exec_cmd("hyprshot -m region -t 1500 -o ~/Pictures/Screen -f $(date +%F_%H-%M-%S)_hyprshot.png"))
+hl.bind("Print", hl.dsp.exec_cmd("~/.config/bin/screenshot.sh region"))
+hl.bind("SHIFT + Print", hl.dsp.exec_cmd("~/.config/bin/screenshot.sh output"))
 hl.bind(mainMod .. " + SHIFT + S", hl.dsp.exec_cmd('grim -g "$(slurp -d)" -t ppm - | satty --filename - --actions-on-enter save-to-clipboard,save-to-file,exit'))
 hl.bind(mainMod .. " + PRINT", hl.dsp.exec_cmd("~/.config/bin/screenshot-zipline.sh"))
 

@@ -148,6 +148,7 @@ class LockScreen(Gtk.Window):
         monitor = display.get_primary_monitor() or display.get_monitor(0)
         geo = monitor.get_geometry()
         self.set_default_size(geo.width, geo.height)
+        self.move(geo.x, geo.y)
 
         root = Gtk.Overlay()
         root.set_name("root")
@@ -200,7 +201,7 @@ class LockScreen(Gtk.Window):
         field.set_size_request(300, 60)
         field.set_halign(Gtk.Align.CENTER)
         field.add(self.entry)
-        self.placeholder = Gtk.Label(label="Password")
+        self.placeholder = Gtk.Label(label="Пароль")
         self.placeholder.get_style_context().add_class("placeholder")
         self.placeholder.set_size_request(300, 60)
         self.placeholder.set_xalign(0.5)
@@ -217,6 +218,13 @@ class LockScreen(Gtk.Window):
         self.error.set_size_request(300, 24)
         center.pack_start(self.error, False, False, 4)
 
+        self.layout = Gtk.Label()
+        self.layout.get_style_context().add_class("battery")
+        self.layout.set_halign(Gtk.Align.END)
+        self.layout.set_valign(Gtk.Align.START)
+        self.layout.set_margin_end(30)
+        self.layout.set_margin_top(22)
+        root.add_overlay(self.layout)
         root.add_overlay(center)
 
         # Кнопки питания внизу: сон, выключение, перезагрузка
@@ -265,7 +273,14 @@ class LockScreen(Gtk.Window):
 
     def _update_clock(self):
         now = datetime.now()
-        self.clock.set_text(now.strftime("%I:%M"))
+        self.clock.set_text(now.strftime("%H:%M"))
+        try:
+            layout = subprocess.check_output(["xkb-switch"], text=True).strip().upper()
+            layout = "EN" if layout == "US" else layout
+        except (OSError, subprocess.SubprocessError):
+            layout = ""
+        keymap = Gdk.Keymap.get_for_display(Gdk.Display.get_default())
+        self.layout.set_text(layout + ("  CAPS" if keymap.get_caps_lock_state() else ""))
         self.date.set_text(now.strftime("%A, %B %d"))
         self._update_battery()
         return True
@@ -321,6 +336,17 @@ class LockScreen(Gtk.Window):
             self.error.set_text(str(exc))
 
     def run(self):
+        # The GTK surface is intended for a single monitor. Use i3lock on
+        # multi-monitor setups; it covers the complete X screen.
+        display = Gdk.Display.get_default()
+        if display.get_n_monitors() != 1:
+            sys.exit(3)
+        geometry = display.get_monitor(0).get_geometry()
+        screen = display.get_default_screen()
+        if not DRY_RUN and (geometry.x != 0 or geometry.y != 0
+                            or geometry.width != screen.get_width()
+                            or geometry.height != screen.get_height()):
+            sys.exit(3)
         self.show_all()
         self.entry.grab_focus()
         seat = Gdk.Display.get_default().get_default_seat()

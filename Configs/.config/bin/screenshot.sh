@@ -27,9 +27,10 @@ output)
         mkdir -p "$dir" && maim --quiet "$dir/${stamp}_maim.png"
         file="$dir/${stamp}_maim.png"
     else
-        hyprshot -m output -t 1500 -o "$dir" -f "${stamp}_hyprshot.png"
+        mkdir -p "$dir" && grim "$dir/${stamp}_hyprshot.png"
         file="$dir/${stamp}_hyprshot.png"
     fi
+    [[ -s "$file" ]] || exit 0
     copy_image "$file"
     notify-send "Скриншот сохранён и скопирован" "$file" -i camera-photo -t 3000 2>/dev/null || true
     ;;
@@ -41,6 +42,7 @@ region)
         hyprshot -m region -t 1500 -o "$dir" -f "${stamp}_hyprshot.png"
         file="$dir/${stamp}_hyprshot.png"
     fi
+    [[ -s "$file" ]] || exit 0
     copy_image "$file"
     notify-send "Скриншот сохранён и скопирован" "$file" -i camera-photo -t 3000 2>/dev/null || true
     ;;

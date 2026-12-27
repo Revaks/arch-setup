@@ -5,6 +5,7 @@
 # Повторяет запуск с небольшой паузой, как picom-watch.sh для композитора.
 #
 set -uo pipefail
+command -v vicinae >/dev/null || exit 0
 
 log="${XDG_CACHE_HOME:-$HOME/.cache}/vicinae-server.log"
 mkdir -p "$(dirname "$log")"
@@ -22,7 +23,7 @@ trap 'rm -f "$lock"' EXIT
 
 fails=0
 while :; do
-    vicinae server --replace >>"$log" 2>&1
+    vicinae server >>"$log" 2>&1
     code=$?
     # Штатное завершение — выходим. Падение (в том числе по сигналу, код >128)
     # перезапускаем: при выходе из сессии наблюдатель получает TERM сам.

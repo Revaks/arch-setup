@@ -25,7 +25,7 @@ else
     SELECTED=$(
         find "$DIR" -type f \( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" \) |
             sort |
-            rofi -dmenu -i -p " Wallpaper"
+            rofi -dmenu -i -p " Wallpaper" -theme "$HOME/.config/rofi/wallpapers.rasi"
     )
 fi
 [[ -z "$SELECTED" ]] && exit 0

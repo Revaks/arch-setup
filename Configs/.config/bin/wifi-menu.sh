@@ -90,7 +90,7 @@ if [ "${1:-}" = "--list" ]; then
 fi
 
 idx="$(printf '%s\n' "${labels[@]}" |
-    rofi -dmenu -i -no-custom -format i -p "Wi-Fi" -mesg "Сейчас: $state_text")" || exit 0
+    rofi -dmenu -i -no-custom -format i -p "Wi-Fi" -theme "$HOME/.config/rofi/settings.rasi" -mesg "Сейчас: $state_text")" || exit 0
 [[ $idx =~ ^[0-9]+$ ]] || exit 0
 
 connect_open() {
