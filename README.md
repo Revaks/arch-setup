@@ -42,16 +42,16 @@
 ## Возможности
 
 - **Две сессии с одним дизайном.** Hyprland (Wayland) и i3 (X11): одинаковые отступы,
-  скругления, полупрозрачность, палитра и сочетания клавиш. Новые окна делятся
+  скругления, палитра и сочетания клавиш. Новые окна делятся
   по длинной стороне, как dwindle в Hyprland. На экране входа GDM
   доступны обе — можно переключаться без переустановки.
 - **Палитра из обоев.** `matugen` строит цветовую схему по картинке и раскладывает её
   по шаблонам: Hyprland/i3, waybar/polybar, kitty, GTK, Qt, dunst/swaync, wlogout, cava,
   vicinae, Xresources. Сменили обои — сменилась вся тема.
-- **Панель как единый элемент.** Пилюля с отступами и скруглением: рабочие столы,
-  заголовок окна, CPU, память, время и дата, Wi-Fi (SSID и сигнал, переключатель),
-  скорость сети, Bluetooth, раскладка, звук, микрофон, яркость, профиль питания ASUS,
-  батарея, меню выхода.
+- **Два режима панели.** «Работа» показывает время, рабочие столы и основные состояния,
+  «Мониторинг» добавляет CPU, температуру, память и скорость сети. На узких экранах
+  длинный заголовок и вторичные показатели скрываются. `Super+I` открывает общие
+  быстрые настройки с ползунками громкости и яркости; без GTK доступно меню Rofi.
 - **Уведомления, блокировка, меню выхода.** dunst/swaync, rofi/wlogout — в одной палитре.
   Экран блокировки X11 — как hyprlock: размытые обои, время, поле пароля,
   кнопки сна/выключения/перезагрузки и заряд батареи.
@@ -64,7 +64,7 @@
   VNC (x11vnc), firewall (ufw), zram, резервные копии (restic), проверка обновлений,
   обслуживание диска и журнала, поддержка ИБП (NUT).
 - **Инструменты DevOps.** Docker, Podman, Kubernetes (kubectl, helm, k9s, kind),
-  Terraform/OpenTofu, Ansible, sops/age, trivy, сеть и диагностика — в обоих профилях.
+  Terraform/OpenTofu, Ansible, sops/age, trivy, сеть и диагностика — группа `devops`.
 - **Повторяемая установка.** Идемпотентный `Scripts/install.sh`: можно запускать
   повторно, конфиги сохраняются в `~/.config-backups/<дата>`, есть `restore.sh`
   и режим `--dry-run`.
@@ -81,7 +81,7 @@
   <tr>
     <td align="center" width="50%">
       <a href="docs/screenshots/bar.png"><img src="docs/screenshots/bar.png" alt="Панель polybar" width="100%"></a><br>
-      <sub><b>Панель</b>: рабочие столы, нагрузка, сеть, звук, батарея</sub>
+      <sub><b>Панель</b>: рабочие столы, время, связь, батарея</sub>
     </td>
     <td align="center" width="50%">
       <a href="docs/screenshots/floating-window.png"><img src="docs/screenshots/floating-window.png" alt="Плавающее окно" width="100%"></a><br>
@@ -106,11 +106,22 @@
   <sub><b>Блокировка</b>: размытые обои, время, дата, поле пароля</sub>
 </p>
 
+<p align="center">
+  <img src="docs/screenshots/bar-monitoring.png" alt="Режим мониторинга" width="100%"><br>
+  <sub><b>Мониторинг</b>: нагрузка, температура и память</sub>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/quick-settings.png" alt="Быстрые настройки" width="360"><br>
+  <sub><b>Быстрые настройки</b> (Super+I), демонстрационные значения</sub>
+</p>
+
 > Скриншоты сгенерированы скриптом [`Scripts/screenshots.sh`](Scripts/screenshots.sh)
-> на виртуальном экране: запускается настоящая сессия с этими конфигами, снимаются
+> на отдельном виртуальном экране с временным HOME и настройками из репозитория;
+> значения устройств для демонстрации подменяются. Запускается настоящая X11-сессия, снимаются
 > реальные окна и панель, а обои и блюр под полупрозрачными окнами восстанавливаются
 > композитором (виртуальный X-сервер не отдаёт фон корневого окна при снимке).
-> В Hyprland те же цвета, отступы и геометрия панели.
+> Конфигурация Hyprland использует ту же палитру и режимы панели.
 
 ## Установка
 
@@ -149,29 +160,43 @@ curl -fsSL https://raw.githubusercontent.com/Revaks/arch-setup/main/install.sh \
 
 | Параметр | Значение |
 |---|---|
-| `--profile desktop\|server` | профиль: рабочая станция или домашний сервер |
+| `--profile desktop\|server\|server-core` | рабочая станция, полный сервер или сервер без графических пакетов |
 | `--yes` | без вопросов (профиль `desktop`, если не указан) |
 | `--dry-run` | показать команды, ничего не меняя |
-| `--only шаги` | выполнить только эти шаги: `deps,pacman,yay,packages,system,services,configs,shell,theme` |
+| `--only шаги` | выполнить только эти шаги: `deps,pacman,yay,packages,system,configs,services,shell,theme` |
 | `--skip шаги` | пропустить шаги |
-| `--with dev,ai,devops-aur,xrdp` | доустановить необязательные группы |
+| `--with devops,dev,ai,devops-aur,remote-x11,xrdp` | выбрать дополнительные группы |
+| `--enable-ssh` | включить SSH на desktop (на сервере включён по назначению профиля) |
+| `--enable-docker` | включить Docker и дать пользователю доступ к его сокету; требует devops |
+| `--enable-rdp` | включить xrdp вместе с профилем server или группой xrdp |
+| `--enable-headless` | включить безголовую X11-сессию |
+| `--replace-configs` | заменить конфликтующие управляемые файлы после создания копии |
+| `--extra-wallpapers` | скачать дополнительные обои из коллекции прототипа |
 | `--skip-group имя` | не ставить группу (например, `devops`, `hardware-nvidia`) |
 
-После установки в GDM появится сессия **«i3 — arch-setup (X11)»** рядом с **Hyprland**.
+На новой рабочей станции DevOps выбирается через `--with devops`. Для сервера без
+графических пакетов используйте `--profile server-core`. Добавление `--with remote-x11`
+установит i3 и RDP-пакеты. Включение доступа выполняется отдельными флагами.
+Уже установленные пакеты и службы сохраняются. Без исходников загрузочный
+`--dry-run` покажет план загрузки репозитория.
+
+После установки desktop в GDM появится сессия **«i3 — arch-setup (X11)»** рядом с **Hyprland**.
 
 ### Что ставится
 
 | Группа | Профиль | Содержимое |
 |---|---|---|
 | `core` | оба | база Arch, NetworkManager, SSH, администрирование, man-страницы, CLI-утилиты |
-| `desktop` | desktop | Hyprland + UWSM, waybar, swaync, hyprlock/hypridle, kitty, GTK-темы, шрифты |
-| `x11` | оба | i3, picom, polybar, dunst, rofi, feh, maim/slop, clipmenu, i3lock, xsettingsd |
+| `desktop` | desktop | Hyprland + UWSM, waybar, swaync, hyprlock/hypridle |
+| `desktop-common` | обе графические сессии | Kitty, Matugen, Rofi, GTK, шрифты, настройки устройств |
+| `x11` | desktop, server, remote-x11 | i3, picom, polybar, dunst, rofi, feh, maim/slop, clipmenu, i3lock, xsettingsd |
 | `apps` | desktop | Firefox, KeePassXC, LibreOffice, Calibre, tesseract, Remmina, Steam |
-| `devops` | оба | Docker, Podman, kubectl/helm/k9s, Terraform/OpenTofu, Ansible, sops, trivy, сеть |
+| `devops` | server, дополнение | Docker, Podman, kubectl/helm/k9s, Terraform/OpenTofu, Ansible, sops, trivy, сеть |
 | `dev` | по желанию | Go, Rust, Qt Creator, виртуализация, сборка ISO |
 | `ai` | по желанию | llama.cpp, whisper.cpp |
-| `server` | server | x11vnc, sshfs, mosh, fail2ban, ufw, zram, chrony, restic, NUT |
-| `server-aur` | server | xrdp + xorgxrdp |
+| `remote-x11` | server, дополнение | x11vnc |
+| `server` | server, server-core | sshfs, mosh, fail2ban, ufw, zram, chrony, restic, NUT |
+| `server-aur` | server, remote-x11, xrdp | xrdp + xorgxrdp |
 | `hardware-*` | оба | микрокод CPU, драйвер NVIDIA, утилиты ASUS — по обнаруженному железу |
 
 Списки пакетов лежат в [`Scripts/packages/`](Scripts/packages), их можно править.
@@ -261,6 +286,7 @@ Scripts/check-packages.sh
 |---|---|
 | `Super+L` | заблокировать экран |
 | `Super+P` | меню выхода (wlogout / rofi) |
+| `Super+I` | быстрые настройки и переключение режима панели |
 | `Super+Shift+Escape` | выйти из сессии |
 | `Super+Alt+S` | сон |
 | `Super+Alt+D` | выключить экран |
@@ -383,11 +409,10 @@ Scripts/check-packages.sh
 ### Панель
 
 - **X11**: `~/.config/polybar/config.ini`. Модули включаются в `[bar/main]`
-  (`modules-left`, `modules-center`, `modules-right`). Скрипт запуска сам решает,
-  показывать ли яркость, профиль ASUS и батарею — по наличию железа:
-  `~/.config/bin/polybar-launch.sh main`.
-  Wi-Fi: клик по SSID — меню (включить/выключить, выбрать сеть), правый клик —
-  сразу включить или выключить радио (`wifi-menu.sh`, `wifi-toggle.sh`).
+  (`modules-left`, `modules-center`, `modules-right`). Скрипт запуска определяет
+  состав модулей по режиму, ширине экрана и наличию батареи:
+  `~/.config/bin/polybar-launch.sh`. Яркость, профиль ASUS и выбор Wi-Fi вынесены
+  в общие быстрые настройки.
 - **Wayland**: `~/.config/waybar/config.jsonc` и `styles.css`.
 - Перезапуск: `Super+Escape` (скрыть/показать) или `~/.config/bin/polybar-launch.sh main`.
 
@@ -402,7 +427,20 @@ Scripts/check-packages.sh
 cd ~/arch-setup && Scripts/install.sh --only configs
 ```
 
-Старые конфиги при этом сохраняются в `~/.config-backups/<дата>`.
+Обновляются отдельные управляемые файлы. Установщик сохраняет локальные файлы,
+включая `bin/.env` и `arch-setup/backup.env`. Перед применением просмотрите
+`Scripts/install.sh --profile desktop --yes --only configs --dry-run`.
+Конфликтующие файлы остаются на месте. Для применения проектной версии используйте
+`--replace-configs`; предыдущие файлы сохраняются в `~/.config-backups/<дата>`.
+Журнал `manifest.json` используется для обратного отката; локальные изменения после
+установки будут сохранены. Для старых копий без журнала восстанавливаются
+отсутствующие файлы, конфликты выводятся с путями к копиям.
+
+Режим панели хранится в `~/.config/arch-setup/panel-mode`. Переключение доступно
+в быстрых настройках или командой `~/.config/bin/panel-mode.sh toggle`.
+Фирменные обои устанавливаются при первом входе. После смены обоев
+`theme-apply.py` генерирует комплект Matugen во временном каталоге, применяет
+его и обновляет состояние. При ошибке сохраняется прежний комплект.
 
 ### Тема GTK/Qt и масштаб
 
@@ -440,7 +478,7 @@ sudo pacman -S --needed $(grep -v '^#' Scripts/packages/devops.txt)
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/Revaks/arch-setup/main/install.sh \
-  | bash -s -- --profile server --yes
+  | bash -s -- --profile server --yes --enable-rdp --enable-headless
 ```
 
 ### Доступ
@@ -449,14 +487,16 @@ curl -fsSL https://raw.githubusercontent.com/Revaks/arch-setup/main/install.sh \
 |---|---|---|
 | SSH | `ssh пользователь@адрес` | 22 (настраивается) |
 | RDP | любой RDP-клиент (Remmina, Windows) — сессия i3 | 3389, только из локальной сети |
-| VNC | `~/.config/bin/x11vnc-start.sh` на сервере, затем подключиться | 5900 |
+| VNC | `~/.config/bin/x11vnc-start.sh` и SSH-туннель | 5900, localhost |
 | Безголовый экран | `systemctl --user enable --now arch-setup-headless.service` | `DISPLAY=:98` |
 
 RDP из интернета: не открывайте 3389 наружу — используйте SSH-туннель
 (`ssh -L 3389:localhost:3389 пользователь@сервер`) или свою VPN.
 VPN в проект намеренно не входит.
 
-VNC: при первом запуске `x11vnc-start.sh` создаёт пароль в `~/.vnc/passwd`.
+Для запуска RDP добавьте `--enable-rdp`. VNC по умолчанию слушает loopback;
+подключайтесь через `ssh -L 5900:localhost:5900 пользователь@сервер`.
+При первом запуске `x11vnc-start.sh` создаёт пароль в `~/.vnc/passwd`.
 `DISPLAY=:98 ~/.config/bin/x11vnc-start.sh` — поделиться безголовым экраном.
 
 ### Что включено
@@ -514,7 +554,7 @@ cd ~/arch-setup && Scripts/restore.sh          # выбрать копию из 
 Scripts/restore.sh ~/.config-backups/<дата>    # конкретную
 ```
 
-Копии создаются при каждом запуске `--only configs` и полной установке.
+Копии создаются, если установка изменяет управляемые файлы.
 
 ## Устранение неполадок
 
