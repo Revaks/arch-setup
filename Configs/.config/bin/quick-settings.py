@@ -82,7 +82,7 @@ def configure_window(window, wayland):
         Layer.set_layer(window, Layer.Layer.OVERLAY)
         for edge in (Layer.Edge.TOP, Layer.Edge.RIGHT):
             Layer.set_anchor(window, edge, True)
-        Layer.set_margin(window, Layer.Edge.TOP, 46)
+        Layer.set_margin(window, Layer.Edge.TOP, 8)
         Layer.set_margin(window, Layer.Edge.RIGHT, 8)
         Layer.set_keyboard_mode(window, Layer.KeyboardMode.ON_DEMAND)
     else:
