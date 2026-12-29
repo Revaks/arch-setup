@@ -11,7 +11,6 @@ hyprshot                # скриншоты (Print, Shift+Print)
 grim                    # Wayland-скриншоты (record.sh, session-lib.sh; зависимость hyprshot, но нужен напрямую)
 slurp                   # выбор области (record.sh, session-lib.sh; зависимость hyprshot, но нужен напрямую)
 gpu-screen-recorder     # запись экрана (Super+Shift+R)
-playerctl
 wl-clipboard
 wl-clip-persist         # история буфера обмена
 gdm                     # экран входа; умеет запускать и Wayland-, и X11-сессии

@@ -106,14 +106,15 @@ def authenticate(password: str) -> bool:
 # ───────────────────────── Интерфейс ─────────────────────────
 CSS = b"""
 window, #root { background-color: #141314; }
-label.clock { font-family: "Inter Display"; font-size: 120px; color: rgba(227,227,227,0.75); }
-label.date { font-family: "Inter Display"; font-size: 25px; color: rgba(227,227,227,0.7); }
-box.userbox { background-color: rgba(255,255,255,0.10); border-radius: 30px; }
+label.clock { font-family: "Inter Display"; font-size: 112px; font-weight: 700; color: #f5f5f5; }
+label.brand { font-family: "JetBrainsMono Nerd Font"; font-size: 48px; color: #1793d1; }
+label.date { font-family: "Inter Display"; font-size: 21px; color: rgba(240,240,240,0.85); }
+box.userbox { background-color: rgba(255,255,255,0.10); border-radius: 16px; }
 label.user { font-family: "JetBrainsMono Nerd Font"; font-size: 18px; color: rgba(231,231,231,0.85); }
 entry.password {
     background-color: rgba(255,255,255,0.10);
     border: 2px solid rgba(255,255,255,0.22);
-    border-radius: 30px;
+    border-radius: 16px;
     color: #e6e1e3;
     caret-color: #ffffff;
     font-family: "Inter Display"; font-size: 18px;
@@ -164,6 +165,10 @@ class LockScreen(Gtk.Window):
         center = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
         center.set_halign(Gtk.Align.CENTER)
         center.set_valign(Gtk.Align.CENTER)
+
+        brand = Gtk.Label(label="󰣇")
+        brand.get_style_context().add_class("brand")
+        center.pack_start(brand, False, False, 8)
 
         self.date = Gtk.Label()
         self.date.get_style_context().add_class("date")
@@ -281,7 +286,7 @@ class LockScreen(Gtk.Window):
             layout = ""
         keymap = Gdk.Keymap.get_for_display(Gdk.Display.get_default())
         self.layout.set_text(layout + ("  CAPS" if keymap.get_caps_lock_state() else ""))
-        self.date.set_text(now.strftime("%A, %B %d"))
+        self.date.set_text(now.strftime("%A, %d %B"))
         self._update_battery()
         return True
 

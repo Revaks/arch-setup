@@ -69,7 +69,7 @@ hl.config({
 
     -- https://wiki.hyprland.org/Configuring/Variables/#decoration
     decoration = {
-        rounding = 12,
+        rounding = 14,
 
         active_opacity = 1.0,
         inactive_opacity = 1.0,
@@ -87,7 +87,9 @@ hl.config({
         },
 
         shadow = {
-            enabled = false,
+            enabled = true,
+            range = 10,
+            render_power = 3,
         },
     },
 
@@ -189,14 +191,14 @@ hl.config({
 hl.curve("wind", { type = "bezier", points = { { 0.05, 0.9 }, { 0.1, 1.05 } } })
 hl.curve("overshot", { type = "bezier", points = { { 0.18, 0.95 }, { 0.22, 1.03 } } })
 
-hl.animation({ leaf = "windows", enabled = true, speed = 6, bezier = "wind", style = "slide" })
-hl.animation({ leaf = "windowsIn", enabled = true, speed = 6, bezier = "overshot", style = "popin 60%" })
-hl.animation({ leaf = "windowsOut", enabled = true, speed = 6, bezier = "overshot", style = "popin 60%" })
-hl.animation({ leaf = "windowsMove", enabled = true, speed = 5, bezier = "wind", style = "slide" })
+hl.animation({ leaf = "windows", enabled = true, speed = 2.2, bezier = "wind", style = "slide" })
+hl.animation({ leaf = "windowsIn", enabled = true, speed = 2.2, bezier = "overshot", style = "popin 60%" })
+hl.animation({ leaf = "windowsOut", enabled = true, speed = 2.2, bezier = "overshot", style = "popin 60%" })
+hl.animation({ leaf = "windowsMove", enabled = true, speed = 2.2, bezier = "wind", style = "slide" })
 
-hl.animation({ leaf = "workspaces", enabled = true, speed = 5, bezier = "wind" })
+hl.animation({ leaf = "workspaces", enabled = true, speed = 2.2, bezier = "wind" })
 
-hl.animation({ leaf = "fade", enabled = true, speed = 4, bezier = "default" })
+hl.animation({ leaf = "fade", enabled = true, speed = 2, bezier = "default" })
 
 
 ----------------

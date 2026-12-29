@@ -52,7 +52,7 @@ smart_gaps off
 # задаёт dwindle-exec.sh при запуске из горячих клавиш.
 default_orientation auto
 
-font pango:JetBrainsMono Nerd Font 10
+font pango:Inter 10
 
 
 ### Общее
@@ -83,6 +83,7 @@ exec --no-startup-id $bin/edge-resize.py
 
 # Обои + цветовая палитра matugen
 exec --no-startup-id $bin/restore-wall.sh
+exec --no-startup-id $bin/theme-watch.sh
 
 # Уведомления
 exec --no-startup-id dunst
@@ -221,7 +222,7 @@ bindsym $mod+Shift+Tab move container to workspace scratchpad
 # -- Мультимедиа
 bindsym $mod+F3 exec --no-startup-id $bin/volume-control.sh d
 bindsym $mod+F4 exec --no-startup-id $bin/volume-control.sh i
-bindsym $mod+F5 exec --no-startup-id wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle
+bindsym $mod+F5 exec --no-startup-id $bin/volume-control.sh m
 
 bindsym XF86AudioLowerVolume exec --no-startup-id $bin/volume-control.sh d
 bindsym XF86AudioRaiseVolume exec --no-startup-id $bin/volume-control.sh i
@@ -272,4 +273,5 @@ bar {
 }
 
 # Общая панель быстрых настроек.
-for_window [class="^arch-setup-settings$"] floating enable, border pixel 0
+for_window [class="^arch-setup-(settings|calendar|osd)$"] floating enable, border pixel 0
+no_focus [class="^arch-setup-osd$"]

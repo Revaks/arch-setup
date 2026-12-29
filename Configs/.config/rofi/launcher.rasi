@@ -20,7 +20,7 @@ window {
     margin:                      0;
     padding:                     0px;
     border:                      2px solid;
-    border-radius:               30px;
+    border-radius:               16px;
     border-color:                @selected;
     background-color:            @background;
 }
@@ -64,7 +64,7 @@ entry {
     background-color:            inherit;
     text-color:                  inherit;
     cursor:                      text;
-    placeholder:                 "Search";
+    placeholder:                 "Поиск приложений";
     placeholder-color:           inherit;
 }
 

@@ -203,7 +203,7 @@ Package lists live in [`Scripts/packages/`](Scripts/packages). Validate names wi
 | Agent control | `hyprctl` (Lua API) | `xdotool`, `wmctrl`, `xclip` |
 
 The bar has Work and Monitoring modes. Super+I opens the same quick settings
-panel in both sessions, with volume and brightness sliders, and a Rofi fallback.
+panel in both sessions, with quick tiles, volume and brightness sliders, media controls, theme and accent selection, and a Rofi fallback. Click the clock for a calendar or the bell for notifications. Media keys display a shared animated volume, microphone or brightness OSD. Automatic appearance selects light mode from 08:00 to 19:00 local time. Preferences are stored in `~/.config/arch-setup/theme.json`.
 The mode is stored in `~/.config/arch-setup/panel-mode`. Narrow displays show fewer secondary
 indicators. The initial wallpaper is the project's own wallpaper.
 
