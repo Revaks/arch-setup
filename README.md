@@ -74,56 +74,28 @@
 ## Скриншоты
 
 <p align="center">
-  <a href="docs/screenshots/desktop-x11.png"><img src="docs/screenshots/desktop-x11.png" alt="X11-сессия: i3, polybar, picom" width="100%"></a>
+  <a href="docs/screenshots/desktop-wayland.png"><img src="docs/screenshots/desktop-wayland.png" alt="Рабочий стол Hyprland с обновлённой Waybar" width="100%"></a>
   <br>
-  <sub><b>i3 (X11)</b>: два терминала и редактор, панель polybar, обои проекта</sub>
+  <sub><b>Hyprland (Wayland)</b> · Waybar в режиме «Работа», палитра Matugen из обоев</sub>
 </p>
 
-<table align="center">
-  <tr>
-    <td align="center" width="50%">
-      <a href="docs/screenshots/bar.png"><img src="docs/screenshots/bar.png" alt="Панель polybar" width="100%"></a><br>
-      <sub><b>Панель</b>: рабочие столы, время, связь, батарея</sub>
-    </td>
-    <td align="center" width="50%">
-      <a href="docs/screenshots/floating-window.png"><img src="docs/screenshots/floating-window.png" alt="Плавающее окно" width="100%"></a><br>
-      <sub><b>Плавающее окно</b>: правила i3 и скругления picom</sub>
-    </td>
-  </tr>
-  <tr>
-    <td align="center">
-      <a href="docs/screenshots/notifications.png"><img src="docs/screenshots/notifications.png" alt="Уведомления dunst" width="100%"></a><br>
-      <sub><b>Уведомления</b> в палитре обоев</sub>
-    </td>
-    <td align="center">
-      <a href="docs/screenshots/power-menu.png"><img src="docs/screenshots/power-menu.png" alt="Меню выхода" width="100%"></a><br>
-      <sub><b>Меню выхода</b>: те же действия, что в wlogout</sub>
-    </td>
-  </tr>
-</table>
-
 <p align="center">
-  <a href="docs/screenshots/lock-screen.png"><img src="docs/screenshots/lock-screen.png" alt="Экран блокировки" width="100%"></a>
+  <a href="docs/screenshots/control-center-wayland.png"><img src="docs/screenshots/control-center-wayland.png" alt="Центр управления arch-setup" width="100%"></a>
   <br>
-  <sub><b>Блокировка</b>: размытые обои, время, дата, поле пароля</sub>
+  <sub><b>Центр управления (Super+I)</b> · плитки устройств, громкость, яркость, мультимедиа, тема и акцент</sub>
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/bar-monitoring.png" alt="Режим мониторинга" width="100%"><br>
-  <sub><b>Мониторинг</b>: нагрузка, температура и память</sub>
+  <a href="docs/screenshots/lock-screen.png"><img src="docs/screenshots/lock-screen.png" alt="Экран блокировки i3 с логотипом Arch Linux" width="100%"></a>
+  <br>
+  <sub><b>Экран блокировки (i3/X11)</b> · логотип Arch Linux, часы и адаптивное размытие обоев</sub>
 </p>
 
-<p align="center">
-  <img src="docs/screenshots/quick-settings.png" alt="Быстрые настройки" width="360"><br>
-  <sub><b>Быстрые настройки</b> (Super+I), демонстрационные значения</sub>
-</p>
-
-> Скриншоты сгенерированы скриптом [`Scripts/screenshots.sh`](Scripts/screenshots.sh)
-> на отдельном виртуальном экране с временным HOME и настройками из репозитория;
-> значения устройств для демонстрации подменяются. Запускается настоящая X11-сессия, снимаются
-> реальные окна и панель, а обои и блюр под полупрозрачными окнами восстанавливаются
-> композитором (виртуальный X-сервер не отдаёт фон корневого окна при снимке).
-> Конфигурация Hyprland использует ту же палитру и режимы панели.
+> Снимки рабочего стола и центра управления сделаны в работающей Wayland-сессии;
+> экран блокировки снят в отдельной X11-сессии. Разрешение — 1920×1080.
+> Имена сети и пользователя демонстрационные. Дополнительные примеры X11
+> доступны в [`docs/screenshots/`](docs/screenshots/), а для их генерации есть
+> [`Scripts/screenshots.sh`](Scripts/screenshots.sh).
 
 ## Установка
 
