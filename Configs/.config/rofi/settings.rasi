@@ -1,5 +1,5 @@
 @import "./colors.rasi"
-configuration { font: "JetBrainsMono Nerd Font 12"; show-icons: false; }
+configuration { font: "Inter 12"; show-icons: false; }
 window {
     location: northeast;
     anchor: northeast;

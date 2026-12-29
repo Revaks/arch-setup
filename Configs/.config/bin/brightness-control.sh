@@ -32,18 +32,18 @@ while getopts o: opt; do
         case $OPTARG in
         i) # Increase brightness
             if [[ $brightness -lt 10 ]]; then
-                brightnessctl -c backlight set +1%
+                brightnessctl -c backlight set +1% || exit $?
             else
-                brightnessctl -c backlight set +5%
+                brightnessctl -c backlight set +5% || exit $?
             fi
             ;;
         d) # Decrease brightness
             if [[ $brightness -le 1 ]]; then
-                brightnessctl -c backlight set 1%
+                brightnessctl -c backlight set 1% || exit $?
             elif [[ $brightness -le 10 ]]; then
-                brightnessctl -c backlight set 1%-
+                brightnessctl -c backlight set 1%- || exit $?
             else
-                brightnessctl -c backlight set 5%-
+                brightnessctl -c backlight set 5%- || exit $?
             fi
             ;;
         *)
@@ -56,6 +56,10 @@ while getopts o: opt; do
         ;;
     esac
 done
+if [ "$#" -gt 0 ]; then
+    "$(dirname "${BASH_SOURCE[0]}")/media-osd.sh" brightness
+    get_brightness || exit 1
+fi
 
 # Determine the icon based on brightness level
 get_icon() {

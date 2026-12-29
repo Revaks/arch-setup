@@ -11,7 +11,7 @@
   --text-color: {{colors.on_surface.default.hex}};
   --text-color-disabled: {{colors.on_surface_variant.default.hex}};
   --bg-selected: {{colors.primary.default.hex}};
-  --notification-icon-size: 64px;
+  --notification-icon-size: 40px;
   --notification-app-icon-size: calc(var(--notification-icon-size) / 3);
   --notification-group-icon-size: 32px;
   --mpris-album-art-overlay: {{colors.scrim.default.rgba}};

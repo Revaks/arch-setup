@@ -36,10 +36,15 @@ fi
 [[ ${h:-} =~ ^[0-9]+$ ]] || h=1080
 cache="$HOME/.cache/lock_screen_${w}x${h}.png"
 
-# background { blur_passes = 2, blur_size = 4, contrast = 0.8, brightness = 0.6, vibrancy = 0.16 }
-if [[ -r $src ]] && { [[ ! -r $cache ]] || [[ $src -nt $cache ]]; }; then
+# Match the generated Hyprlock brightness and blur on X11.
+appearance="$HOME/.config/hypr/hyprlock-appearance.conf"
+brightness=$(awk '/^\$lockBrightness/ {printf "%d", $3*100}' "$appearance" 2>/dev/null || true)
+blur=$(awk '/^\$lockBlur/ {printf "%d", $3*2}' "$appearance" 2>/dev/null || true)
+[[ $brightness =~ ^[0-9]+$ ]] || brightness=55
+[[ $blur =~ ^[0-9]+$ ]] || blur=12
+if [[ -r $src ]] && { [[ ! -r $cache ]] || [[ $src -nt $cache ]] || [[ $appearance -nt $cache ]]; }; then
     if ! magick "$src" -resize "${w}x${h}^" -gravity center -extent "${w}x${h}" \
-        -blur 0x12 -modulate 60,116,100 "$cache"; then
+        -blur "0x$blur" -modulate "$brightness,116,100" "$cache"; then
         magick -size "${w}x${h}" xc:'#211f21' "$cache" || true
     fi
 elif [[ ! -r $cache ]]; then
@@ -74,7 +79,7 @@ fi
 # если GTK-блокировщик был завершён снаружи.
 if [ "$lock_rc" -ne 0 ] && [ "${LOCK_NO_FALLBACK:-0}" != 1 ]; then
     i3lock --nofork "${image_args[@]}" \
-        --clock --time-str '%H:%M' --date-str '%A, %B %d' \
+        --clock --time-str '%H:%M' --date-str '%A, %d %B' \
         --time-pos "x+w/2:y+h/2-150" \
         --date-pos "x+w/2:y+h/2-250" \
         --greeter-pos "x+w/2:y+h/2-50" \
@@ -82,7 +87,7 @@ if [ "$lock_rc" -ne 0 ] && [ "${LOCK_NO_FALLBACK:-0}" != 1 ]; then
         --time-font 'Inter Display:bold' --date-font 'Inter Display:bold' --greeter-font 'JetBrainsMono Nerd Font:bold' \
         --time-size 120 --date-size 25 --greeter-size 18 \
         --time-color E3E3E3B3 --date-color E3E3E3B3 --greeter-color E7E7E7CC \
-        --greeter-text "$(printf '󰑓    %s' "$USER")" \
+        --greeter-text "$(printf '󰣇    %s' "$USER")" \
         --verif-text '' --wrong-text '' --noinput-text '' --lock-text '' --lockfailed-text '' \
         --indicator --radius 24 --ring-width 2 \
         --inside-color 1AFFFFFF --ring-color 00000000 --line-color 00000000 \

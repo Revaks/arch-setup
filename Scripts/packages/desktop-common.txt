@@ -18,3 +18,4 @@ libpulse
 nm-connection-editor
 gtk-layer-shell
 python-gobject
+playerctl

@@ -16,6 +16,7 @@ python3 - "$HOME/.config/waybar/config.jsonc" <<'PYCODE' | jq --arg mode "$mode"
     else . end |
     if $width < 1600 then
         ."modules-left" |= map(select(. != "hyprland/window")) |
+        ."hyprland/workspaces".format = "{name}" |
         ."modules-center" |= map(select(. != "clock#date" and . != "network"))
     else . end
 ' >"$state/waybar.json"

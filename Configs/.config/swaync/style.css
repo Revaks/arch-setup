@@ -34,7 +34,7 @@
 }
 
 .notification-row .notification {
-  border-radius: 13px;
+  border-radius: 14px;
   border: 1px solid var(--noti-border-color);
   transition: background 0.15s ease-in-out;
   background: rgba(var(--noti-bg), var(--noti-bg-alpha));
@@ -213,7 +213,9 @@
 .control-center {
   background: var(--cc-bg);
   color: var(--text-color);
-  border-radius: 12px;
+  border-radius: 16px;
+  border: 1px solid var(--noti-border-color);
+  padding: 8px;
 }
 
 .control-center-list-placeholder {
@@ -231,7 +233,7 @@
 
 .control-center .notification-default-action,
 .control-center .notification-action {
-  transition: opacity 400ms ease-in-out, background 0.15s ease-in-out;
+  transition: opacity 200ms ease-in-out, background 0.15s ease-in-out;
 }
 
 .control-center .notification-default-action:hover,
@@ -382,3 +384,8 @@
 .widget-slider label {
   font-size: inherit;
 }
+
+.control-center, .notification { font-family: Inter, sans-serif; font-size: 13px; }
+.widget-title > label { font-size: 18px; font-weight: 700; }
+.notification-content .summary { font-weight: 600; }
+.notification-content .body { font-size: 12px; }

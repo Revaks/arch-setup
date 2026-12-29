@@ -12,16 +12,6 @@ EOF
     exit 1
 }
 
-# Send notification for mute status
-notify_mute() {
-    mute=$(pactl get-source-mute @DEFAULT_SOURCE@ | awk '{print $2}')
-    if [ "${mute}" = "yes" ]; then
-        notify-send "Microphone" "Muted" -i microphone-sensitivity-high-symbolic -t 1000 -r 91191
-    else
-        notify-send "Microphone" "Unmuted" -i microphone-sensitivity-high-symbolic -t 1000 -r 91191
-    fi
-}
-
 # Handle sensitivity changes
 action_volume() {
     current_vol=$(pactl get-source-volume @DEFAULT_SOURCE@ 2>/dev/null | grep -m1 'Volume:' | awk '{print $5}' | sed 's/%//')
@@ -47,6 +37,11 @@ action_volume() {
 case "${1}" in
 i) action_volume i ;;
 d) action_volume d ;;
-m) pactl set-source-mute @DEFAULT_SOURCE@ toggle && notify_mute ;;
+m) pactl set-source-mute @DEFAULT_SOURCE@ toggle ;;
 *) print_error ;;
 esac
+status=$?
+if [ "$status" -eq 0 ]; then
+    "$(dirname "${BASH_SOURCE[0]}")/media-osd.sh" mic
+fi
+exit "$status"

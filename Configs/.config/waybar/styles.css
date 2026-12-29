@@ -3,7 +3,7 @@
 /* -- Global Styling -- */
 * {
   border: none;
-  font-family: "JetBrainsMono Nerd Font";
+  font-family: Inter, "JetBrainsMono Nerd Font";
   font-weight: 500;
   font-size: 13px;
   color: @foreground;
@@ -16,10 +16,9 @@ window#waybar {
 window#waybar > box {
   margin: 7px 6px 0 6px;
   padding: 1px 0;
-  background-color: @background;
-  border-radius: 12px;
-  border: 2px solid @selected;
-  opacity: 0.97;
+  background-color: transparent;
+  border: 0;
+  min-height: 32px;
 }
 
 /* -- Tooltip Styling -- */
@@ -68,7 +67,7 @@ tooltip {
 
 #custom-idle_inhibitor:hover {
   background: @selected;
-  transition: all 0.3s cubic-bezier(0.55, -0.68, 0.48, 1.682);
+  transition: all 0.18s ease-out;
   border-radius: 13px;
 }
 
@@ -98,7 +97,7 @@ tooltip {
 #workspaces button:hover {
   background: @selected;
 
-  transition: all 0.3s cubic-bezier(0.55, -0.68, 0.48, 1.682);
+  transition: all 0.18s ease-out;
 }
 
 #window {
@@ -125,7 +124,7 @@ tooltip {
 
 #bluetooth:hover {
   background: @selected;
-  transition: all 0.3s cubic-bezier(0.55, -0.68, 0.48, 1.682);
+  transition: all 0.18s ease-out;
   border-radius: 12px;
 }
 
@@ -179,7 +178,7 @@ tooltip {
 
 #custom-power:hover {
   background: @selected;
-  transition: all 0.3s cubic-bezier(0.55, -0.68, 0.48, 1.682);
+  transition: all 0.18s ease-out;
   border-radius: 12px;
 }
 
@@ -191,3 +190,18 @@ tooltip {
 #custom-record { color: @critical; font-weight: bold; }
 #privacy image { color: @warning; }
 #workspaces button.active:hover { background: @active; color: @active_text; }
+
+/* Three readable groups, with the same panel palette in both modes. */
+.modules-left, .modules-center, .modules-right {
+  background-color: alpha(@background, 0.97);
+  border: 1px solid @selected;
+  border-radius: 14px;
+  padding: 1px 5px;
+}
+#workspaces button { padding: 0 5px; }
+#workspaces { font-family: Inter, "JetBrainsMono Nerd Font"; }
+#clock { font-weight: 600; }
+#custom-notifications, #custom-settings { padding: 0 6px; margin: 0 2px; border-radius: 9px; }
+#custom-notifications:hover, #custom-settings:hover { background: @selected; }
+#custom-notifications.dnd-none, #custom-notifications.dnd-notification { color: @warning; }
+#custom-settings { background: @selected; color: @foreground; }

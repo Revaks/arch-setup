@@ -148,7 +148,7 @@ hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 -- Multimedia keys
 hl.bind(mainMod .. " + F3", hl.dsp.exec_cmd("~/.config/bin/volume-control.sh d"), { repeating = true, locked = true })
 hl.bind(mainMod .. " + F4", hl.dsp.exec_cmd("~/.config/bin/volume-control.sh i"), { repeating = true, locked = true })
-hl.bind(mainMod .. " + F5", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), { repeating = true, locked = true })
+hl.bind(mainMod .. " + F5", hl.dsp.exec_cmd("~/.config/bin/volume-control.sh m"), { repeating = true, locked = true })
 
 -- Laptop multimedia keys for volume and LCD brightness
 hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("~/.config/bin/volume-control.sh d"), { repeating = true, locked = true })

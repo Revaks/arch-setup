@@ -12,16 +12,6 @@ EOF
     exit 1
 }
 
-# Send notification for mute status
-notify_mute() {
-    mute=$(pactl get-sink-mute @DEFAULT_SINK@ | awk '{print $2}')
-    if [ "${mute}" = "yes" ]; then
-        notify-send "Volume" "Muted" -i audio-volume-muted-symbolic -t 1000 -r 91190
-    else
-        notify-send "Volume" "Unmuted" -i audio-volume-muted-symbolic -t 1000 -r 91190
-    fi
-}
-
 # Handle volume changes
 action_volume() {
     current_vol=$(pactl get-sink-volume @DEFAULT_SINK@ 2>/dev/null | grep -m1 'Volume:' | awk '{print $5}' | sed 's/%//')
@@ -47,6 +37,11 @@ action_volume() {
 case "${1}" in
 i) action_volume i ;;
 d) action_volume d ;;
-m) pactl set-sink-mute @DEFAULT_SINK@ toggle && notify_mute ;;
+m) pactl set-sink-mute @DEFAULT_SINK@ toggle ;;
 *) print_error ;;
 esac
+status=$?
+if [ "$status" -eq 0 ]; then
+    "$(dirname "${BASH_SOURCE[0]}")/media-osd.sh" volume
+fi
+exit "$status"

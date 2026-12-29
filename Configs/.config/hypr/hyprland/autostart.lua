@@ -13,6 +13,7 @@ hl.on("hyprland.start", function()
 
     hl.exec_cmd("uwsm app -- awww-daemon")
     hl.exec_cmd("sleep 0.3; ~/.config/bin/restore-wall.sh")
+    hl.exec_cmd("sleep 5; ~/.config/bin/theme-watch.sh")
 
     hl.exec_cmd("uwsm app -- hypridle")
     hl.exec_cmd("uwsm app -- nwg-look -a")

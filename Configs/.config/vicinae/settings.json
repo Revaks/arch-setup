@@ -10,14 +10,15 @@
 
 {
    "$schema": "https://vicinae.com/schemas/config.json",
-   "close_on_focus_loss": false,
+   "close_on_focus_loss": true,
    "font": {
       "normal": {
-         "family": "Noto Sans",
+         "family": "Inter",
          "size": 12
       }
    },
    "theme": {
+      "light": {"name": "matugen", "icon_theme": "Papirus"},
       "dark": {
          "name": "matugen",
          "icon_theme": "Papirus-Dark"
@@ -27,7 +28,9 @@
       "system_info": false
    },
    "launcher_window": {
-      "opacity": 0.98,
+      "opacity": 0.96,
+      "rounding": 16,
+      "material": "blur",
       "client_side_decorations": {
          "enabled": true
       }

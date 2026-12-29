@@ -24,6 +24,7 @@
     "custom/connection",
     "pulseaudio",
     "battery",
+    "custom/notifications",
     "custom/settings"
   ],
   "custom/idle_inhibitor": {
@@ -42,6 +43,21 @@
         2,
         3
       ]
+    },
+    "format": "{name} {windows}",
+    "format-window-separator": " ",
+    "window-rewrite-default": "󰘔",
+    "max-windows": 2,
+    "window-rewrite-group-threshold": 2,
+    "window-rewrite-group-format": "{icon}",
+    "window-rewrite": {
+      "class<.*(firefox|chromium|chrome|brave|vivaldi|edge).*>": "󰖟",
+      "class<.*(kitty|alacritty|foot|terminal|konsole|xterm).*>": "󰆍",
+      "class<.*(code|codium|idea|pycharm|nvim|zed|emacs).*>": "󰨞",
+      "class<.*(telegram|Telegram|discord|element|slack).*>": "󰭹",
+      "class<.*(thunar|Thunar|nautilus|dolphin|pcmanfm).*>": "󰉋",
+      "class<.*(steam|lutris|heroic).*>": "󰊴",
+      "class<.*(spotify|vlc|mpv).*>": "󰎆"
     }
   },
   "hyprland/window": {
@@ -91,7 +107,7 @@
   "clock#time": {
     "format": "{:%H:%M}",
     "tooltip": true,
-    "on-click": "zenity --calendar",
+    "on-click": "~/.config/bin/desktop-calendar.py || zenity --calendar",
     "tooltip-format": "{:%A, %d %B %Y}",
     "min-length": 7,
     "max-length": 7
@@ -104,7 +120,7 @@
       "mode-mon-col": 4,
       "on-click-right": "mode",
       "format": {
-        "today": "<span color='#a6e3a1'><b>{}</b></span>"
+        "today": "<b><u>{}</u></b>"
       }
     },
     "actions": {
@@ -112,7 +128,7 @@
       "on-scroll-up": "shift_up",
       "on-scroll-down": "shift_down"
     },
-    "on-click": "zenity --calendar",
+    "on-click": "~/.config/bin/desktop-calendar.py || zenity --calendar",
     "min-length": 0,
     "max-length": 18
   },
@@ -294,5 +310,24 @@
     "interval": 1,
     "on-click": "~/.config/bin/record.sh",
     "tooltip-format": "Запись экрана"
+  },
+  "custom/notifications": {
+    "exec": "swaync-client -swb",
+    "return-type": "json",
+    "format": "{icon} {}",
+    "format-icons": {
+      "notification": "󰂚",
+      "none": "󰂚",
+      "dnd-notification": "󰂛",
+      "dnd-none": "󰂛",
+      "inhibited-notification": "󰂞",
+      "inhibited-none": "󰂞",
+      "dnd-inhibited-notification": "󰂛",
+      "dnd-inhibited-none": "󰂛"
+    },
+    "tooltip": false,
+    "on-click": "swaync-client -t",
+    "on-click-right": "swaync-client -d",
+    "restart-interval": 3
   }
 }
