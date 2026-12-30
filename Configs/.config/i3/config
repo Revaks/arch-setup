@@ -145,9 +145,12 @@ bindcode $mod+Shift+27 exec --no-startup-id $bin/record.sh
 # -- Сессия и питание
 bindcode $mod+46 exec --no-startup-id loginctl lock-session
 bindcode $mod+33 exec --no-startup-id $bin/logout-launch.sh
-bindsym $mod+Shift+Escape exec --no-startup-id i3-msg exit   # выход из сессии
-bindcode $mod+Mod1+40 exec --no-startup-id xset dpms force off  # выключить экран
-bindcode $mod+Mod1+39 exec --no-startup-id systemctl suspend    # блокировка перед сном — в xss-lock
+# выход из сессии
+bindsym $mod+Shift+Escape exec --no-startup-id i3-msg exit
+# выключить экран
+bindcode $mod+Mod1+40 exec --no-startup-id xset dpms force off
+# блокировка перед сном — в xss-lock
+bindcode $mod+Mod1+39 exec --no-startup-id systemctl suspend
 
 # -- Скриншоты
 # Print задан только через bindsym: начиная с i3 4.25 bindsym привязывает все
@@ -164,10 +167,13 @@ bindcode $mod+Shift+52 exec --no-startup-id pkill -x magnus
 
 # -- Окна
 bindcode $mod+Shift+24 kill
-bindcode $mod+40 layout toggle split    # togglesplit
-bindcode $mod+Shift+38 split toggle     # направление следующего разделения
+# togglesplit
+bindcode $mod+40 layout toggle split
+# направление следующего разделения
+bindcode $mod+Shift+38 split toggle
 bindcode $mod+41 floating toggle
-bindcode $mod+39 sticky toggle          # закрепить поверх рабочих столов (плавающие окна)
+# закрепить поверх рабочих столов (плавающие окна)
+bindcode $mod+39 sticky toggle
 bindcode $mod+38 exec --no-startup-id $bin/window-maximize.sh
 bindsym F11 fullscreen toggle
 bindcode $mod+Mod1+41 fullscreen toggle
