@@ -127,27 +127,25 @@ bindcode $mod+Shift+26 exec --no-startup-id vicinae deeplink 'vicinae://launch/c
 bindcode $mod+27 exec --no-startup-id $bin/app-launch.sh
 bindcode $mod+31 exec --no-startup-id $bin/quick-settings.sh
 bindcode $mod+55 exec --no-startup-id vicinae deeplink 'vicinae://launch/clipboard/history'
-bindcode $mod+57 exec --no-startup-id dunstctl history-pop
-
 # -- Обои
+bindcode $mod+57 exec --no-startup-id dunstctl history-pop
 bindcode $mod+Mod1+33 exec --no-startup-id $bin/change-wall.sh $wallpapers
-bindcode $mod+Shift+33 exec --no-startup-id $bin/wall-selector.sh $wallpapers
-
 # -- Панель
-bindsym $mod+Escape exec --no-startup-id $bin/toggle-bar.sh
-
+bindcode $mod+Shift+33 exec --no-startup-id $bin/wall-selector.sh $wallpapers
 # -- Микрофон
-bindcode $mod+58 exec --no-startup-id $bin/mic-control.sh m
-
+bindsym $mod+Escape exec --no-startup-id $bin/toggle-bar.sh
 # -- Запись экрана
-bindcode $mod+Shift+27 exec --no-startup-id $bin/record.sh
-
+bindcode $mod+58 exec --no-startup-id $bin/mic-control.sh m
 # -- Сессия и питание
+bindcode $mod+Shift+27 exec --no-startup-id $bin/record.sh
 bindcode $mod+46 exec --no-startup-id loginctl lock-session
 bindcode $mod+33 exec --no-startup-id $bin/logout-launch.sh
-bindsym $mod+Shift+Escape exec --no-startup-id i3-msg exit   # выход из сессии
-bindcode $mod+Mod1+40 exec --no-startup-id xset dpms force off  # выключить экран
-bindcode $mod+Mod1+39 exec --no-startup-id systemctl suspend    # блокировка перед сном — в xss-lock
+# выход из сессии
+bindsym $mod+Shift+Escape exec --no-startup-id i3-msg exit
+# выключить экран
+bindcode $mod+Mod1+40 exec --no-startup-id xset dpms force off
+# блокировка перед сном — в xss-lock
+bindcode $mod+Mod1+39 exec --no-startup-id systemctl suspend
 
 # -- Скриншоты
 # Print задан только через bindsym: начиная с i3 4.25 bindsym привязывает все
@@ -156,18 +154,19 @@ bindcode $mod+Mod1+39 exec --no-startup-id systemctl suspend    # блокиро
 bindsym Print exec --no-startup-id $bin/screenshot.sh region
 bindsym Shift+Print exec --no-startup-id $bin/screenshot.sh output
 bindcode $mod+Shift+39 exec --no-startup-id $bin/screenshot.sh satty
-bindsym $mod+Print exec --no-startup-id $bin/screenshot-zipline.sh
-
 # -- Лупа (аналог zoom курсора)
+bindsym $mod+Print exec --no-startup-id $bin/screenshot-zipline.sh
 bindcode $mod+52 exec --no-startup-id $bin/zoom-toggle.sh
-bindcode $mod+Shift+52 exec --no-startup-id pkill -x magnus
-
 # -- Окна
+bindcode $mod+Shift+52 exec --no-startup-id pkill -x magnus
 bindcode $mod+Shift+24 kill
-bindcode $mod+40 layout toggle split    # togglesplit
-bindcode $mod+Shift+38 split toggle     # направление следующего разделения
+# togglesplit
+bindcode $mod+40 layout toggle split
+# направление следующего разделения
+bindcode $mod+Shift+38 split toggle
 bindcode $mod+41 floating toggle
-bindcode $mod+39 sticky toggle          # закрепить поверх рабочих столов (плавающие окна)
+# закрепить поверх рабочих столов (плавающие окна)
+bindcode $mod+39 sticky toggle
 bindcode $mod+38 exec --no-startup-id $bin/window-maximize.sh
 bindsym F11 fullscreen toggle
 bindcode $mod+Mod1+41 fullscreen toggle
@@ -177,21 +176,18 @@ bindcode $mod+Mod1+41 fullscreen toggle
 bindsym $mod+Left exec --no-startup-id $bin/focus-dir.sh left
 bindsym $mod+Right exec --no-startup-id $bin/focus-dir.sh right
 bindsym $mod+Up exec --no-startup-id $bin/focus-dir.sh up
-bindsym $mod+Down exec --no-startup-id $bin/focus-dir.sh down
-
 # -- Размер: Super + Ctrl + стрелки
+bindsym $mod+Down exec --no-startup-id $bin/focus-dir.sh down
 bindsym $mod+Ctrl+Right resize grow width 24 px or 24 ppt
 bindsym $mod+Ctrl+Left resize shrink width 24 px or 24 ppt
 bindsym $mod+Ctrl+Up resize shrink height 24 px or 24 ppt
-bindsym $mod+Ctrl+Down resize grow height 24 px or 24 ppt
-
 # -- Перемещение: Super + Shift + стрелки
+bindsym $mod+Ctrl+Down resize grow height 24 px or 24 ppt
 bindsym $mod+Shift+Left [floating] move left 40 px; [tiling] move left
 bindsym $mod+Shift+Right [floating] move right 40 px; [tiling] move right
 bindsym $mod+Shift+Up [floating] move up 40 px; [tiling] move up
-bindsym $mod+Shift+Down [floating] move down 40 px; [tiling] move down
-
 # -- Рабочие столы: Super + [0-9]
+bindsym $mod+Shift+Down [floating] move down 40 px; [tiling] move down
 bindsym $mod+1 workspace 1
 bindsym $mod+2 workspace 2
 bindsym $mod+3 workspace 3
@@ -201,9 +197,8 @@ bindsym $mod+6 workspace 6
 bindsym $mod+7 workspace 7
 bindsym $mod+8 workspace 8
 bindsym $mod+9 workspace 9
-bindsym $mod+0 workspace 10
-
 # -- Отправить окно на рабочий стол: Super + Shift + [0-9]
+bindsym $mod+0 workspace 10
 bindsym $mod+Shift+1 move container to workspace 1, workspace 1
 bindsym $mod+Shift+2 move container to workspace 2, workspace 2
 bindsym $mod+Shift+3 move container to workspace 3, workspace 3
@@ -213,13 +208,11 @@ bindsym $mod+Shift+6 move container to workspace 6, workspace 6
 bindsym $mod+Shift+7 move container to workspace 7, workspace 7
 bindsym $mod+Shift+8 move container to workspace 8, workspace 8
 bindsym $mod+Shift+9 move container to workspace 9, workspace 9
-bindsym $mod+Shift+0 move container to workspace 10, workspace 10
-
 # -- Специальный рабочий стол (scratchpad)
+bindsym $mod+Shift+0 move container to workspace 10, workspace 10
 bindsym $mod+Tab exec --no-startup-id $bin/workspace-toggle.sh scratchpad
-bindsym $mod+Shift+Tab move container to workspace scratchpad
-
 # -- Мультимедиа
+bindsym $mod+Shift+Tab move container to workspace scratchpad
 bindsym $mod+F3 exec --no-startup-id $bin/volume-control.sh d
 bindsym $mod+F4 exec --no-startup-id $bin/volume-control.sh i
 bindsym $mod+F5 exec --no-startup-id $bin/volume-control.sh m
@@ -234,10 +227,8 @@ bindsym XF86MonBrightnessUp exec --no-startup-id $bin/brightness-control.sh -o i
 bindsym XF86AudioNext exec --no-startup-id playerctl next
 bindsym XF86AudioPause exec --no-startup-id playerctl play-pause
 bindsym XF86AudioPlay exec --no-startup-id playerctl play-pause
+# ## Правила окон (перенос hyprland/rules.lua)
 bindsym XF86AudioPrev exec --no-startup-id playerctl previous
-
-
-### Правила окон (перенос hyprland/rules.lua)
 # Калькулятор
 for_window [class="^org\.gnome\.Calculator$"] floating enable, resize set width 400 px height 500 px, move position center
 
