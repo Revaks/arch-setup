@@ -8,6 +8,11 @@ config="$HOME/.config/picom/picom.conf"
 log="$HOME/.cache/picom.log"
 mkdir -p "$HOME/.cache"
 
+# xorgxrdp needs software compositing for ARGB panels. Keep blur and shadows disabled.
+if [ -n "${XRDP_SESSION:-}" ]; then
+    exec picom --config /dev/null --backend xrender >>"$HOME/.cache/picom-rdp.log" 2>&1
+fi
+
 fails=0
 backend=""
 while true; do
